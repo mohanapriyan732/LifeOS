@@ -124,6 +124,7 @@ Results:
 - Responsive verification at **1440×900**, **834×1112** and **390×844**: expected sidebar/mobile header switched at the correct breakpoints, no horizontal overflow.
 - Lighthouse on the settings page: **Accessibility 100, Best Practices 100, SEO 100**, no reported failures. The first run exposed low-contrast faint text, so `--app-faint` was darkened from `#8b928c` to `#6a726b`; a valid `robots.txt` was also added.
 - `npm run setup` completed successfully with an existing `.env`, proving it is safe to re-run.
+- Git repository initialised on `main`. Initial commit `5c5c3a7` contains 70 files; `.env`, SQLite files, build output and test artefacts are excluded.
 
 ### Current data state
 
