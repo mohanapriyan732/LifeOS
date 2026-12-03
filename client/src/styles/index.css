@@ -1,0 +1,138 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light;
+
+  /* Light theme tokens. Dark values are prepared below for a later milestone. */
+  --app-canvas: #f7f6f2;
+  --app-surface: #ffffff;
+  --app-surface-muted: #f0efea;
+  --app-surface-raised: #fbfaf7;
+  --app-line: #e5e2da;
+  --app-line-strong: #d5d1c7;
+  --app-ink: #1d221f;
+  --app-muted: #68706a;
+  --app-faint: #6a726b;
+  --app-accent: #1f5b4e;
+  --app-accent-hover: #18483e;
+  --app-accent-soft: #e7efec;
+  --app-accent-ink: #ffffff;
+  --app-positive: #2f6b46;
+  --app-positive-soft: #e8f2ec;
+  --app-warning: #94631a;
+  --app-warning-soft: #f7efdf;
+  --app-danger: #a23c3c;
+  --app-danger-soft: #f7e8e8;
+  --app-info: #2b5d8a;
+  --app-info-soft: #e8f0f7;
+
+  --app-font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --app-canvas: #121512;
+  --app-surface: #191d1a;
+  --app-surface-muted: #212621;
+  --app-surface-raised: #1c211d;
+  --app-line: #2e352f;
+  --app-line-strong: #3d463f;
+  --app-ink: #eef1ed;
+  --app-muted: #a4ada6;
+  --app-faint: #7e8881;
+  --app-accent: #6fb8a1;
+  --app-accent-hover: #86c7b2;
+  --app-accent-soft: #1d332c;
+  --app-accent-ink: #10221c;
+  --app-positive: #7fbe98;
+  --app-positive-soft: #1c2e23;
+  --app-warning: #d4ac6b;
+  --app-warning-soft: #32291b;
+  --app-danger: #df8f8f;
+  --app-danger-soft: #332020;
+  --app-info: #8db5d6;
+  --app-info-soft: #1d2a36;
+}
+
+@theme inline {
+  --font-sans: var(--app-font-sans);
+
+  --color-canvas: var(--app-canvas);
+  --color-surface: var(--app-surface);
+  --color-surface-muted: var(--app-surface-muted);
+  --color-surface-raised: var(--app-surface-raised);
+  --color-line: var(--app-line);
+  --color-line-strong: var(--app-line-strong);
+  --color-ink: var(--app-ink);
+  --color-muted: var(--app-muted);
+  --color-faint: var(--app-faint);
+  --color-accent: var(--app-accent);
+  --color-accent-hover: var(--app-accent-hover);
+  --color-accent-soft: var(--app-accent-soft);
+  --color-accent-ink: var(--app-accent-ink);
+  --color-positive: var(--app-positive);
+  --color-positive-soft: var(--app-positive-soft);
+  --color-warning: var(--app-warning);
+  --color-warning-soft: var(--app-warning-soft);
+  --color-danger: var(--app-danger);
+  --color-danger-soft: var(--app-danger-soft);
+  --color-info: var(--app-info);
+  --color-info-soft: var(--app-info-soft);
+
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+  --shadow-card: 0 1px 2px rgb(29 34 31 / 0.04);
+  --shadow-popover: 0 18px 45px -20px rgb(29 34 31 / 0.28);
+}
+
+@layer base {
+  * {
+    border-color: var(--app-line);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background: var(--app-canvas);
+    color: var(--app-ink);
+    font-family: var(--app-font-sans);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--app-accent-soft);
+    color: var(--app-ink);
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--app-line-strong) transparent;
+  }
+}

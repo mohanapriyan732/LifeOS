@@ -1,0 +1,71 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('application shell', () => {
+  test('loads real preferences from the local API', async ({ page }) => {
+    await page.goto('/');
+
+    // Assert structure rather than personal values: this suite runs against the
+    // live local database, whose name, currency and time zone are user-owned.
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Good');
+    await expect(page.getByText('Workspace details')).toBeVisible();
+    await expect(page.getByText('local@lifeos.local')).toBeVisible();
+    await expect(page.getByText('Stored locally')).toBeVisible();
+  });
+
+  test('navigates to settings and shows saved preferences', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Workspace settings' }).click();
+
+    await expect(page).toHaveURL(/\/settings$/);
+    await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+
+    const displayName = page.locator('#displayName');
+    await expect(displayName).toBeVisible();
+    expect((await displayName.inputValue()).trim().length).toBeGreaterThan(0);
+    await expect(page.locator('#currency')).toHaveValue(/^[A-Z]{3}$/);
+    await expect(page.getByText('Connected', { exact: true })).toBeVisible();
+  });
+
+  test('shows a friendly page for unknown routes', async ({ page }) => {
+    await page.goto('/not-a-real-page');
+
+    await expect(
+      page.getByRole('heading', { name: 'This page does not exist' }),
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Return to dashboard' })).toBeVisible();
+  });
+});
+
+test.describe('responsive navigation', () => {
+  test('uses the sidebar on desktop', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'Desktop-only assertion.');
+    await page.goto('/');
+
+    await expect(page.locator('aside')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Open navigation' })).toBeHidden();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(overflow).toBe(false);
+  });
+
+  test('opens and closes the mobile drawer with the keyboard', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'Mobile-only assertion.');
+    await page.goto('/');
+
+    await expect(page.locator('aside')).toBeHidden();
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+
+    const drawer = page.getByRole('dialog', { name: 'Navigation menu' });
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole('link', { name: 'Settings' })).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(overflow).toBe(false);
+  });
+});
