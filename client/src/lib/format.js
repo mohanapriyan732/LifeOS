@@ -14,6 +14,33 @@ export function formatCurrency(amount, currency = CURRENCY_FALLBACK, options = {
   }
 }
 
+export function formatCompactCurrency(amount, currency = CURRENCY_FALLBACK) {
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency,
+      notation: 'compact',
+      maximumFractionDigits: 1,
+    }).format(Number(amount) || 0);
+  } catch {
+    return formatCurrency(amount, currency);
+  }
+}
+
+export function amountToCents(value) {
+  const normalized = String(value ?? '')
+    .replace(/,/g, '')
+    .trim();
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
+  const [whole, fraction = ''] = normalized.split('.');
+  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+  return Number.isSafeInteger(cents) ? cents : null;
+}
+
+export function centsToAmount(cents) {
+  return ((Number(cents) || 0) / 100).toFixed(2);
+}
+
 export function formatDateLong(value, timeZone) {
   const date = value ? new Date(value) : new Date();
   try {

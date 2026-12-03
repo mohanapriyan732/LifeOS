@@ -5,7 +5,7 @@ const currentDir = path.dirname(fileURLToPath(import.meta.url));
 export const TEST_DB_PATH = path
   .resolve(currentDir, '../prisma/test.db')
   .replaceAll('\\', '/');
-export const TEST_DATABASE_URL = `file:${TEST_DB_PATH}`;
+export const TEST_DATABASE_URL = `file:${TEST_DB_PATH}?connection_limit=1`;
 
 process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = TEST_DATABASE_URL;

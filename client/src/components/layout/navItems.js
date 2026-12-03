@@ -25,24 +25,24 @@ export const NAV_GROUPS = [
   {
     label: 'Plan',
     items: [
-      { label: 'Tasks', to: '/tasks', icon: ListChecks, enabled: false },
-      { label: 'Projects', to: '/projects', icon: FolderKanban, enabled: false },
-      { label: 'Calendar', to: '/calendar', icon: CalendarDays, enabled: false },
+      { label: 'Tasks', to: '/tasks', icon: ListChecks, enabled: true },
+      { label: 'Projects', to: '/projects', icon: FolderKanban, enabled: true },
+      { label: 'Calendar', to: '/calendar', icon: CalendarDays, enabled: true },
     ],
   },
   {
     label: 'Grow',
     items: [
-      { label: 'Study', to: '/study', icon: GraduationCap, enabled: false },
-      { label: 'Habits', to: '/habits', icon: Repeat2, enabled: false },
-      { label: 'Goals', to: '/goals', icon: Target, enabled: false },
+      { label: 'Study', to: '/study', icon: GraduationCap, enabled: true },
+      { label: 'Habits', to: '/habits', icon: Repeat2, enabled: true },
+      { label: 'Goals', to: '/goals', icon: Target, enabled: true },
     ],
   },
   {
     label: 'Life',
     items: [
-      { label: 'Finance', to: '/finance', icon: Wallet, enabled: false },
-      { label: 'Notes', to: '/notes', icon: StickyNote, enabled: false },
+      { label: 'Finance', to: '/finance', icon: Wallet, enabled: true },
+      { label: 'Notes', to: '/notes', icon: StickyNote, enabled: true },
     ],
   },
 ];

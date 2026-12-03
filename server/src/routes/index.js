@@ -1,8 +1,30 @@
 import { Router } from 'express';
 import { healthRouter } from './health.routes.js';
 import { settingsRouter } from './settings.routes.js';
+import { dashboardRouter } from './dashboard.routes.js';
+import { tasksRouter } from './tasks.routes.js';
+import { projectsRouter } from './projects.routes.js';
+import { goalsRouter } from './goals.routes.js';
+import { milestonesRouter } from './milestones.routes.js';
+import { studyRouter } from './study.routes.js';
+import { financeRouter } from './finance.routes.js';
+import { habitsRouter } from './habits.routes.js';
+import { notesRouter } from './notes.routes.js';
+import { calendarRouter } from './calendar.routes.js';
+import { categoriesRouter } from './categories.routes.js';
 
 export const apiRouter = Router();
 
 apiRouter.use('/health', healthRouter);
 apiRouter.use('/settings', settingsRouter);
+apiRouter.use('/dashboard', dashboardRouter);
+apiRouter.use('/tasks', tasksRouter);
+apiRouter.use('/projects', projectsRouter);
+apiRouter.use('/goals', goalsRouter);
+apiRouter.use('/milestones', milestonesRouter);
+apiRouter.use('/study', studyRouter);
+apiRouter.use('/finance', financeRouter);
+apiRouter.use('/habits', habitsRouter);
+apiRouter.use('/notes', notesRouter);
+apiRouter.use('/calendar', calendarRouter);
+apiRouter.use('/categories', categoriesRouter);

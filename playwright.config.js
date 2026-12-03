@@ -1,13 +1,19 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // LifeOS is a local-first app, so end-to-end tests run against the real dev
-// server and its SQLite database. They only read data and never modify it.
+// server and its SQLite database. Most tests only read data; workflow tests
+// create a uniquely named record and delete it again when they finish.
+// SQLite allows a single writer, so the suite runs in one worker: parallel
+// browser workers would queue writes behind each other and make read requests
+// that refresh the same pages appear to hang.
 export default defineConfig({
   testDir: './e2e',
-  fullyParallel: true,
+  fullyParallel: false,
+  workers: 1,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
   reporter: [['list']],
+  expect: { timeout: 10_000 },
   use: {
     baseURL: 'http://localhost:5173',
     trace: 'retain-on-failure',
@@ -17,7 +23,12 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    {
+      name: 'mobile',
+      use: { ...devices['Pixel 7'] },
+      // Write workflows run on desktop only; see e2e/workflows.spec.js.
+      testIgnore: /workflows\.spec\.js/,
+    },
   ],
   webServer: {
     command: 'npm run dev',

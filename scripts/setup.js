@@ -48,7 +48,9 @@ function defaultDatabasePath() {
 }
 
 function databaseUrl(filePath) {
-  return `file:${filePath.replaceAll('\\', '/')}`;
+  // A single connection is enough for a local single user and prevents SQLite
+  // write-lock contention when the dashboard fetches several endpoints at once.
+  return `file:${filePath.replaceAll('\\', '/')}?connection_limit=1`;
 }
 
 function run(command) {

@@ -2,29 +2,33 @@
 
 LifeOS is a local-first personal workspace for tasks, study, projects, finance, habits, goals, notes and your calendar. It is built to feel calm and professional, store your data on your own computer, and stay understandable for someone learning software development.
 
-> **Current status: Milestone 1 — Foundation.**
-> The application shell, local database, settings API, dashboard foundation and test setup are working. The nine core modules are **not implemented yet**. Nothing on the dashboard shows sample data.
+> **Current status: Milestone 2 — Core modules.**
+> A dashboard driven entirely by real data plus all eight core modules: Tasks, Projects, Goals, Study, Finance, Habits, Calendar and Notes. Settings and the accessible app shell are complete. Nothing shows demo or hardcoded records.
 
 ## What works today
 
+- **Dashboard** — greeting, real task/study/habit summaries, today's tasks, habit check-ins, the next seven days of deadlines, active projects and goals, a finance snapshot, recent notes and overdue/upcoming counts.
+- **Tasks** — create, edit, complete, delete, search and filter by view (today, upcoming, overdue, completed), status, priority, category and project. Due dates, categories and project links.
+- **Projects** — CRUD with status, priority, progress, start date and deadline, plus milestones and linked tasks on the detail view.
+- **Goals** — CRUD with status, progress and target date, plus milestones and an inline progress slider.
+- **Study** — subjects, topics, study sessions, weekly totals, per-subject progress and a seven-day minutes chart.
+- **Finance** — income/expense transactions, month summary, six-month trend, category breakdown, and savings goals with deposit/withdraw adjustments. Money is stored as integer cents.
+- **Habits** — daily check-in grid, current and best streaks, weekly targets, archive/unarchive and delete.
+- **Calendar** — month grid and agenda combining tasks, project deadlines, goal target dates, study exams and milestones.
+- **Notes** — list and editor with pin, search, category and delete.
+- **Settings** — display name, currency, time zone, week start and dashboard section visibility persisted to SQLite.
 - React application shell with a responsive sidebar, mobile drawer, keyboard support, skip link and accessible focus states.
-- A dashboard that reads your real local account and workspace preferences from SQLite.
-- A settings page that persists display name, currency, time zone and week start to the database.
-- Express REST API with layered routes, validation, controllers, services and centralized error handling.
-- Prisma schema for all planned modules, with the initial migration applied.
+- Express REST API with layered routes, Zod validation, controllers, services and centralized error handling.
+- Prisma schema for all models, with the initial migration applied.
 - Seed script for the single local account, application settings and default categories. No demo tasks, transactions or other fake records.
-- Vitest + Supertest API tests, Vitest + Testing Library UI tests, and Playwright responsive smoke tests.
-
-## Planned modules
-
-Tasks, Study, Projects, Finance, Habits, Goals, Calendar and Notes are shown in the navigation as **Soon**. They will be built one approved milestone at a time.
+- Vitest + Supertest API tests, Vitest + Testing Library UI tests, and Playwright responsive workflow tests.
 
 ## Tech stack
 
 | Layer | Choice |
 | --- | --- |
-| UI | React 19, Vite 8, Tailwind CSS 4, Lucide icons, Recharts (ready for finance charts) |
-| Client data | Small typed API wrapper, `fetch`, React context and hooks |
+| UI | React 19, Vite 8, Tailwind CSS 4, Lucide icons, Recharts |
+| Client data | Small API wrapper, `fetch`, React context and hooks |
 | API | Node.js, Express 5 |
 | Validation | Zod 4 |
 | Database | SQLite with Prisma 6 |
@@ -67,7 +71,7 @@ To use a different location, edit `DATABASE_URL` in `server/.env` before running
 NODE_ENV=development
 PORT=4000
 CLIENT_ORIGIN=http://localhost:5173
-DATABASE_URL="file:C:/Users/YOUR_NAME/AppData/Local/LifeOS/data/lifeos.db"
+DATABASE_URL="file:C:/Users/YOUR_NAME/AppData/Local/LifeOS/data/lifeos.db?connection_limit=1"
 LOCAL_USER_EMAIL="local@lifeos.local"
 LOCAL_USER_NAME="Local User"
 ```
@@ -85,7 +89,7 @@ LOCAL_USER_NAME="Local User"
 | `npm test` | Runs server and client unit tests |
 | `npm run test:server` | Runs API tests against an isolated SQLite database |
 | `npm run test:client` | Runs UI and utility tests |
-| `npm run test:e2e` | Runs the Playwright smoke suite |
+| `npm run test:e2e` | Runs the Playwright workflow suite |
 | `npm run db:migrate` | Creates a new migration during development |
 | `npm run db:deploy` | Applies pending migrations |
 | `npm run db:seed` | Creates missing defaults; safe to run repeatedly |
@@ -107,11 +111,11 @@ Override the browser with `PLAYWRIGHT_CHANNEL`, for example `PLAYWRIGHT_CHANNEL=
 ```text
 lifeos/
 ├─ client/                 React application
-│  ├─ src/components/      Layout, UI primitives and brand
+│  ├─ src/components/      Layout, shared UI primitives and brand
 │  ├─ src/context/         Settings and toast providers
-│  ├─ src/hooks/           Data-fetching hook
-│  ├─ src/lib/             API client and formatting helpers
-│  ├─ src/pages/           Dashboard, settings and not-found pages
+│  ├─ src/hooks/           Data-fetching and debounce hooks
+│  ├─ src/lib/             API client, labels, dates and formatting helpers
+│  ├─ src/pages/           Dashboard, eight modules, settings and not-found
 │  └─ src/tests/           Client unit tests
 ├─ server/
 │  ├─ prisma/              Schema, migrations and seed
@@ -122,7 +126,7 @@ lifeos/
 │  ├─ src/schemas/         Zod validation schemas
 │  ├─ src/services/        Business logic and Prisma queries
 │  └─ tests/               Isolated API tests
-├─ e2e/                    Playwright smoke tests
+├─ e2e/                    Playwright workflow tests
 ├─ scripts/                Setup helper
 ├─ DEVELOPMENT_LOG.md      Decisions, issues and verification history
 └─ README.md
@@ -135,8 +139,39 @@ Base URL: `http://localhost:4000/api/v1`
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/health` | API and database health |
+| `GET` | `/dashboard` | Aggregated dashboard payload |
 | `GET` | `/settings` | Current local account and preferences |
 | `PATCH` | `/settings` | Update name, currency, time zone or week start |
+| `GET` | `/categories?type=` | Categories for task, transaction, note, goal or project |
+| `GET/POST` | `/tasks` | List with filters or create a task |
+| `GET` | `/tasks/summary` | Open, today, overdue and completed counts |
+| `PATCH/DELETE` | `/tasks/:id` | Update or delete a task |
+| `GET/POST` | `/projects` | List or create projects |
+| `GET/PATCH/DELETE` | `/projects/:id` | Project detail (with milestones/tasks), update or delete |
+| `GET/POST` | `/goals` | List or create goals |
+| `GET/PATCH/DELETE` | `/goals/:id` | Goal detail (with milestones), update or delete |
+| `POST` | `/milestones` | Create a milestone for a goal or project |
+| `PATCH/DELETE` | `/milestones/:id` | Update or delete a milestone |
+| `GET/POST` | `/study/subjects` | List or create subjects |
+| `GET/PATCH/DELETE` | `/study/subjects/:id` | Subject detail, update or delete |
+| `POST` | `/study/subjects/:id/topics` | Create a topic inside a subject |
+| `PATCH/DELETE` | `/study/topics/:id` | Update or delete a topic |
+| `GET/POST` | `/study/sessions` | List or record study sessions |
+| `PATCH/DELETE` | `/study/sessions/:id` | Update or delete a session |
+| `GET` | `/study/summary` | Weekly minutes, streak and daily chart data |
+| `GET/POST` | `/finance/transactions` | List with filters or create a transaction |
+| `PATCH/DELETE` | `/finance/transactions/:id` | Update or delete a transaction |
+| `GET` | `/finance/summary` | Range totals, category breakdown and trend |
+| `GET/POST` | `/finance/savings-goals` | List or create savings goals |
+| `PATCH/DELETE` | `/finance/savings-goals/:id` | Update or delete a savings goal |
+| `POST` | `/finance/savings-goals/:id/adjust` | Deposit or withdraw against savings |
+| `GET/POST` | `/habits` | List (optionally archived) or create habits |
+| `PATCH/DELETE` | `/habits/:id` | Update, archive or delete a habit |
+| `POST` | `/habits/:id/toggle` | Toggle a completion for a date |
+| `GET` | `/habits/summary` | Active count, today completed and consistency |
+| `GET/POST` | `/notes` | List with search/filter or create a note |
+| `PATCH/DELETE` | `/notes/:id` | Update or delete a note |
+| `GET` | `/calendar?from=&to=` | Combined calendar entries and per-day counts |
 
 Successful responses use:
 
@@ -159,8 +194,8 @@ Errors use safe messages and stable codes:
 ## Data and backups
 
 - All records are linked to a `userId`, even though Phase A has one local account. This is the foundation for authentication and PostgreSQL later.
-- Money is stored as integer cents. Date-only values are stored at UTC midnight and will be exposed as `YYYY-MM-DD`.
-- The settings page also stores dashboard section visibility as validated JSON.
+- Money is stored as integer cents. Date-only values are stored at UTC midnight and exposed as `YYYY-MM-DD`.
+- Settings store dashboard section visibility and the sidebar order preference as validated JSON.
 - To back up, stop the app and copy the SQLite file. To restore, replace it while the app is stopped.
 - `npm run db:reset` permanently deletes local data. Back up first.
 
@@ -171,10 +206,9 @@ npm test
 npm run test:e2e
 ```
 
-- Server tests use a disposable database at `server/prisma/test.db`, never your development database.
-- Playwright tests run against the real local API but only read data.
+- Server tests use a disposable database at `server/prisma/test.db`, never your development database. They cover every module API plus dashboard and calendar aggregation, validation failures and cascade deletes.
+- Playwright tests run against the real local API. Page tests only read data; workflow tests create uniquely named tasks, notes and habits and delete them again. The suite uses one worker because SQLite allows a single writer.
 - The build is checked with `npm run build`.
-- At the Milestone 1 checkpoint, Lighthouse scored 100 for accessibility, best practices and SEO on the settings page.
 
 ## Local-first today, SaaS-ready later
 
@@ -183,12 +217,16 @@ Phase A deliberately has no login, payments or cloud services. The layering and 
 ## Known limitations
 
 - No authentication, authorization, multi-user support or cloud sync yet.
-- Core modules beyond the dashboard and settings are not built.
-- Dark theme tokens exist, but the theme switch is intentionally hidden until every module is audited.
+- Dark theme tokens exist, but the theme switch is intentionally hidden until every screen is audited.
 - The production Content Security Policy is disabled in `helmet` because the app needs a dedicated pass before public deployment.
+- Notes are plain text; there is no rich-text editor or file attachments.
+- Goal progress is manual. Savings goals track a balance, without a contribution history.
+- There are no recurring transactions, budgets or import/export yet.
 - `npm audit` reports high-severity findings in the Prisma 6 development CLI dependency chain. They are not shipped to the browser and require a Prisma 7 migration to resolve; this is documented in `DEVELOPMENT_LOG.md`.
 - There is no CI pipeline yet.
 
-## Next milestone
+## Next steps
 
-Review Milestone 1, then implement the Tasks module end to end: database-backed CRUD, filtering, due dates, categories and tested UI.
+- Review the modules and run the full test suite locally.
+- Audit every screen with Lighthouse and a keyboard-only pass.
+- Plan Phase B: authentication, PostgreSQL, deployment hardening and CI.

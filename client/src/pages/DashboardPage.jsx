@@ -1,95 +1,119 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  ArrowRight,
   CalendarDays,
   Check,
-  Coins,
-  Database,
+  CheckCircle2,
+  CircleAlert,
+  Clock3,
+  Flame,
   FolderKanban,
-  Globe2,
-  GraduationCap,
   ListChecks,
   Repeat2,
-  Settings,
-  Sparkles,
   StickyNote,
-  Sun,
   Target,
-  UserRound,
   Wallet,
 } from 'lucide-react';
+import { api } from '../lib/api.js';
+import { useApi } from '../hooks/useApi.js';
 import { useSettings } from '../context/SettingsContext.jsx';
-import { Badge } from '../components/ui/Badge.jsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card.jsx';
-import { PageHeader } from '../components/ui/PageHeader.jsx';
-import { buttonStyles } from '../components/ui/Button.jsx';
+import { useToast } from '../context/ToastContext.jsx';
+import { CALENDAR_TYPES } from '../lib/labels.js';
+import {
+  formatDate,
+  formatDateShort,
+  formatMinutes,
+  relativeDay,
+} from '../lib/dates.js';
 import {
   formatCurrency,
   formatDateLong,
-  formatWeekStart,
   getGreeting,
 } from '../lib/format.js';
+import { Badge } from '../components/ui/Badge.jsx';
+import { Button, buttonStyles } from '../components/ui/Button.jsx';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card.jsx';
+import { EmptyState } from '../components/ui/EmptyState.jsx';
+import { ErrorState } from '../components/ui/ErrorState.jsx';
+import { PageHeader } from '../components/ui/PageHeader.jsx';
+import { ProgressBar } from '../components/ui/ProgressBar.jsx';
+import { Skeleton } from '../components/ui/Skeleton.jsx';
+import { StatCard } from '../components/ui/StatCard.jsx';
+import { cn } from '../lib/cn.js';
 
-const UPCOMING_MODULES = [
-  {
-    label: 'Tasks',
-    description: 'Plan, prioritise and complete your day.',
-    icon: ListChecks,
-  },
-  {
-    label: 'Projects',
-    description: 'Keep long-running work moving forward.',
-    icon: FolderKanban,
-  },
-  {
-    label: 'Study',
-    description: 'Track subjects, topics and study sessions.',
-    icon: GraduationCap,
-  },
-  {
-    label: 'Finance',
-    description: 'Understand income, spending and savings.',
-    icon: Wallet,
-  },
-  {
-    label: 'Habits',
-    description: 'Build consistency with honest streaks.',
-    icon: Repeat2,
-  },
-  {
-    label: 'Goals',
-    description: 'Turn long-term intentions into milestones.',
-    icon: Target,
-  },
-  {
-    label: 'Calendar',
-    description: 'See every deadline in one place.',
-    icon: CalendarDays,
-  },
-  {
-    label: 'Notes',
-    description: 'Capture ideas and keep them searchable.',
-    icon: StickyNote,
-  },
-];
+const DEADLINE_DOT = {
+  task: 'bg-info',
+  project: 'bg-accent',
+  goal: 'bg-warning',
+  exam: 'bg-danger',
+  milestone: 'bg-line-strong',
+};
 
-function DetailRow({ icon: Icon, label, value }) {
+function DashboardSkeleton() {
   return (
-    <div className="flex items-start gap-3 py-2.5">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-faint" aria-hidden="true" />
-      <div className="min-w-0 flex-1">
-        <p className="text-xs text-faint">{label}</p>
-        <p className="truncate text-sm font-medium text-ink">{value}</p>
+    <div className="space-y-6" role="status" aria-label="Loading your dashboard">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((item) => (
+          <Skeleton key={item} className="h-24" />
+        ))}
+      </div>
+      <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+        <Skeleton className="h-80" />
+        <Skeleton className="h-80" />
       </div>
     </div>
   );
 }
 
+function SectionLink({ to, children }) {
+  return (
+    <Link
+      to={to}
+      className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+    >
+      {children}
+      <ArrowRight className="h-3 w-3" aria-hidden="true" />
+    </Link>
+  );
+}
+
 export default function DashboardPage() {
   const { user, settings } = useSettings();
+  const toast = useToast();
+  const dashboard = useApi('/dashboard');
+  const [busyKey, setBusyKey] = useState(null);
 
   const greeting = getGreeting(user?.name, settings?.timezone);
   const dateLabel = formatDateLong(new Date(), settings?.timezone);
-  const firstName = (user?.name || '').trim().split(/\s+/)[0];
+  const data = dashboard.data;
+  const currency = data?.context?.currency ?? settings?.currency ?? 'USD';
+
+  async function toggleTask(task) {
+    setBusyKey(`task:${task.id}`);
+    try {
+      await api.patch(`/tasks/${task.id}`, {
+        status: task.status === 'COMPLETED' ? 'TODO' : 'COMPLETED',
+      });
+      dashboard.refetch();
+    } catch (error) {
+      toast.error(error.message || 'Could not update the task.');
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
+  async function toggleHabit(habit) {
+    setBusyKey(`habit:${habit.id}`);
+    try {
+      await api.post(`/habits/${habit.id}/toggle`, {});
+      dashboard.refetch();
+    } catch (error) {
+      toast.error(error.message || 'Could not update the habit.');
+    } finally {
+      setBusyKey(null);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -99,149 +123,533 @@ export default function DashboardPage() {
         description={dateLabel}
         actions={
           <Link
-            to="/settings"
+            to="/tasks"
             className={buttonStyles({ variant: 'secondary', size: 'md' })}
           >
-            <Settings className="h-4 w-4" aria-hidden="true" />
-            Workspace settings
+            <ListChecks className="h-4 w-4" aria-hidden="true" />
+            Open tasks
           </Link>
         }
       />
 
-      <div className="grid gap-5 lg:grid-cols-3">
-        <Card className="overflow-hidden lg:col-span-2">
-          <CardContent className="p-0">
-            <div className="grid md:grid-cols-[1.55fr_1fr]">
-              <div className="p-6 sm:p-8">
-                <Badge variant="accent">
-                  <Sparkles className="h-3 w-3" aria-hidden="true" />
-                  Local workspace ready
-                </Badge>
-                <h2 className="mt-4 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-                  A calmer way to run your day.
-                </h2>
-                <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
-                  {firstName
-                    ? `${firstName}, your account and preferences are connected to the local database.`
-                    : 'Your account and preferences are connected to the local database.'}{' '}
-                  This dashboard will fill with today&apos;s tasks, deadlines,
-                  habits, study progress and finances as each module is built.
-                </p>
-                <div className="mt-6 flex flex-wrap items-center gap-2">
-                  <Link
-                    to="/settings"
-                    className={buttonStyles({ variant: 'primary', size: 'md' })}
-                  >
-                    Personalise your workspace
-                  </Link>
-                  <span className="inline-flex items-center gap-1.5 text-xs text-faint">
-                    <Database className="h-3.5 w-3.5" aria-hidden="true" />
-                    Stored locally
-                  </span>
-                </div>
-              </div>
-
-              <div className="border-t border-line bg-surface-muted/55 p-6 sm:p-8 md:border-l md:border-t-0">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-faint">
-                  Connected
-                </p>
-                <ul className="mt-3 space-y-3">
-                  {[
-                    'Local account',
-                    'SQLite database',
-                    'Workspace preferences',
-                  ].map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-center gap-2.5 text-sm text-ink"
-                    >
-                      <span className="grid h-5 w-5 place-items-center rounded-full bg-positive-soft text-positive">
-                        <Check className="h-3 w-3" aria-hidden="true" />
-                      </span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-5 border-t border-line pt-4 text-xs leading-5 text-faint">
-                  No account registration, bank connection or paid service is
-                  required.
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
+      {dashboard.loading ? (
+        <DashboardSkeleton />
+      ) : dashboard.error ? (
         <Card>
-          <CardHeader>
-            <CardTitle>Workspace details</CardTitle>
-          </CardHeader>
-          <CardContent className="divide-y divide-line py-2">
-            <DetailRow
-              icon={UserRound}
-              label="Local account"
-              value={user?.email || 'Not available'}
-            />
-            <DetailRow
-              icon={Globe2}
-              label="Time zone"
-              value={settings?.timezone || 'UTC'}
-            />
-            <DetailRow
-              icon={Coins}
-              label="Currency"
-              value={formatCurrency(0, settings?.currency)}
-            />
-            <DetailRow
-              icon={CalendarDays}
-              label="Week starts on"
-              value={formatWeekStart(settings?.weekStartsOn)}
-            />
-            <DetailRow icon={Sun} label="Theme" value="Light" />
-          </CardContent>
+          <ErrorState
+            title="Could not load your dashboard"
+            description={dashboard.error.message}
+            onRetry={dashboard.refetch}
+          />
         </Card>
-      </div>
-
-      <Card>
-        <CardHeader className="flex flex-row items-start justify-between gap-4">
-          <div>
-            <CardTitle>Your modules</CardTitle>
-            <p className="mt-1 text-sm leading-6 text-muted">
-              LifeOS grows one module at a time. Nothing below is showing
-              demonstration data.
-            </p>
+      ) : data ? (
+        <>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+              icon={ListChecks}
+              label="Due today"
+              value={data.tasks.todayCount}
+              hint={`${data.tasks.openCount} open tasks overall`}
+              tone="info"
+              to="/tasks"
+            />
+            <StatCard
+              icon={CheckCircle2}
+              label="Completed today"
+              value={data.completedToday}
+              hint={`${data.tasks.completedToday} completed so far`}
+              tone="positive"
+            />
+            <StatCard
+              icon={Repeat2}
+              label="Habits today"
+              value={`${data.habitsOverview.completedToday}/${data.habitsOverview.activeCount}`}
+              hint={`${data.habitsOverview.completionRate}% of active habits`}
+              tone="warning"
+              to="/habits"
+            />
+            <StatCard
+              icon={Clock3}
+              label="Study this week"
+              value={formatMinutes(data.study.weekMinutes)}
+              hint={`${data.study.streak} day study streak`}
+              tone="accent"
+              to="/study"
+            />
           </div>
-          <Badge variant="neutral" className="mt-0.5 shrink-0">
-            Roadmap
-          </Badge>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
-            {UPCOMING_MODULES.map((module) => {
-              const Icon = module.icon;
-              return (
-                <div key={module.label} className="flex items-start gap-3">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-surface-muted text-muted">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-medium text-ink">
-                        {module.label}
-                      </p>
-                      <span className="text-[10px] font-medium uppercase tracking-wide text-faint">
-                        Planned
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-xs leading-5 text-muted">
-                      {module.description}
+
+          <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+            <Card className="overflow-hidden">
+              <CardHeader className="flex flex-row items-start justify-between gap-3">
+                <div>
+                  <CardTitle>Today&apos;s tasks</CardTitle>
+                  <p className="mt-1 text-sm text-muted">
+                    {data.tasks.overdueCount > 0
+                      ? `${data.tasks.overdueCount} overdue task${data.tasks.overdueCount === 1 ? '' : 's'} need attention.`
+                      : 'Everything due today, in one place.'}
+                  </p>
+                </div>
+                <SectionLink to="/tasks">All tasks</SectionLink>
+              </CardHeader>
+              <CardContent className="px-0 pb-0 pt-2">
+                {data.tasks.today.length === 0 ? (
+                  <EmptyState
+                    icon={ListChecks}
+                    title="Nothing due today"
+                    description="Add a task with today's date, or enjoy the clear runway."
+                    action={
+                      <Link
+                        to="/tasks"
+                        className={buttonStyles({ variant: 'secondary', size: 'sm' })}
+                      >
+                        Add a task
+                      </Link>
+                    }
+                    className="py-9"
+                  />
+                ) : (
+                  <ul className="divide-y divide-line border-t border-line">
+                    {data.tasks.today.map((task) => {
+                      const completed = task.status === 'COMPLETED';
+                      const overdue = relativeDay(task.dueDate)?.includes('overdue');
+                      return (
+                        <li
+                          key={task.id}
+                          className="flex items-center gap-3 px-5 py-3 sm:px-6"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={completed}
+                            disabled={busyKey === `task:${task.id}`}
+                            onChange={() => toggleTask(task)}
+                            aria-label={
+                              completed
+                                ? `Mark "${task.title}" as not completed`
+                                : `Complete "${task.title}"`
+                            }
+                            className="h-4 w-4 shrink-0 accent-[var(--app-accent)]"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p
+                              className={cn(
+                                'truncate text-sm font-medium',
+                                completed ? 'text-muted line-through' : 'text-ink',
+                              )}
+                            >
+                              {task.title}
+                            </p>
+                            <p className="truncate text-[11px] text-faint">
+                              {task.category?.name ?? 'No category'}
+                              {task.project ? ` · ${task.project.name}` : ''}
+                            </p>
+                          </div>
+                          <Badge
+                            variant={
+                              task.priority === 'HIGH'
+                                ? 'danger'
+                                : task.priority === 'MEDIUM'
+                                  ? 'info'
+                                  : 'neutral'
+                            }
+                          >
+                            {task.priority === 'HIGH'
+                              ? 'High'
+                              : task.priority === 'MEDIUM'
+                                ? 'Medium'
+                                : 'Low'}
+                          </Badge>
+                          {overdue ? <Badge variant="danger">Overdue</Badge> : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+
+            <div className="space-y-5">
+              <Card>
+                <CardHeader className="flex flex-row items-start justify-between gap-3">
+                  <div>
+                    <CardTitle>Habits</CardTitle>
+                    <p className="mt-1 text-sm text-muted">
+                      {data.habitsOverview.completedToday} of{' '}
+                      {data.habitsOverview.activeCount} done today
                     </p>
                   </div>
-                </div>
-              );
-            })}
+                  <SectionLink to="/habits">Open</SectionLink>
+                </CardHeader>
+                <CardContent className="space-y-3 pt-3">
+                  {data.habits.length === 0 ? (
+                    <p className="py-3 text-center text-sm text-muted">
+                      No active habits yet.
+                    </p>
+                  ) : (
+                    data.habits.map((habit) => (
+                      <button
+                        key={habit.id}
+                        type="button"
+                        onClick={() => toggleHabit(habit)}
+                        disabled={busyKey === `habit:${habit.id}`}
+                        className="flex w-full items-center gap-3 rounded-control border border-line px-3 py-2.5 text-left transition-colors hover:bg-surface-muted/55 disabled:opacity-60"
+                        aria-pressed={habit.todayDone}
+                      >
+                        <span
+                          className={cn(
+                            'grid h-6 w-6 shrink-0 place-items-center rounded-full border',
+                            habit.todayDone
+                              ? 'border-transparent text-white'
+                              : 'border-line-strong text-transparent',
+                          )}
+                          style={
+                            habit.todayDone
+                              ? { backgroundColor: habit.color }
+                              : undefined
+                          }
+                        >
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span
+                            className={cn(
+                              'block truncate text-sm font-medium',
+                              habit.todayDone ? 'text-muted' : 'text-ink',
+                            )}
+                          >
+                            {habit.name}
+                          </span>
+                          <span className="block text-[11px] text-faint">
+                            {habit.currentStreak} day streak · {habit.weeklyCount}/
+                            {habit.weeklyTarget} this week
+                          </span>
+                        </span>
+                      </button>
+                    ))
+                  )}
+                  <div className="flex items-center justify-between border-t border-line pt-3 text-xs text-faint">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                      Best streak {data.habitsOverview.bestStreak} days
+                    </span>
+                    <span>{data.habitsOverview.weeklyConsistency}% weekly</span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="flex flex-row items-start justify-between gap-3">
+                  <div>
+                    <CardTitle>Money this month</CardTitle>
+                    <p className="mt-1 text-sm text-muted">
+                      {formatDate(data.finance.range.from)} →{' '}
+                      {formatDate(data.finance.range.to)}
+                    </p>
+                  </div>
+                  <SectionLink to="/finance">Open</SectionLink>
+                </CardHeader>
+                <CardContent className="pt-3">
+                  <p
+                    className={cn(
+                      'text-2xl font-semibold tracking-tight',
+                      data.finance.balanceCents >= 0 ? 'text-ink' : 'text-danger',
+                    )}
+                  >
+                    {formatCurrency(data.finance.balanceCents / 100, currency)}
+                  </p>
+                  <p className="mt-0.5 text-xs text-faint">Balance so far</p>
+                  <div className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3 text-sm">
+                    <div>
+                      <p className="text-[11px] text-faint">Income</p>
+                      <p className="font-medium text-positive">
+                        {formatCurrency(data.finance.incomeCents / 100, currency)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-faint">Expenses</p>
+                      <p className="font-medium text-danger">
+                        {formatCurrency(data.finance.expenseCents / 100, currency)}
+                      </p>
+                    </div>
+                  </div>
+                  {data.finance.savingsTargetCents > 0 ? (
+                    <div className="mt-3 border-t border-line pt-3">
+                      <div className="flex items-center justify-between text-xs text-muted">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Wallet className="h-3.5 w-3.5" aria-hidden="true" />
+                          Savings
+                        </span>
+                        <span>
+                          {formatCurrency(
+                            data.finance.savingsSavedCents / 100,
+                            currency,
+                          )}{' '}
+                          /{' '}
+                          {formatCurrency(
+                            data.finance.savingsTargetCents / 100,
+                            currency,
+                          )}
+                        </span>
+                      </div>
+                      <ProgressBar
+                        value={
+                          (data.finance.savingsSavedCents /
+                            data.finance.savingsTargetCents) *
+                          100
+                        }
+                        tone="info"
+                        className="mt-1.5"
+                        size="sm"
+                      />
+                    </div>
+                  ) : null}
+                </CardContent>
+              </Card>
+            </div>
           </div>
-        </CardContent>
-      </Card>
+
+          <div className="grid gap-5 lg:grid-cols-3">
+            <Card className="lg:col-span-2">
+              <CardHeader className="flex flex-row items-start justify-between gap-3">
+                <div>
+                  <CardTitle>Next seven days</CardTitle>
+                  <p className="mt-1 text-sm text-muted">
+                    Deadlines from every module.
+                  </p>
+                </div>
+                <SectionLink to="/calendar">Calendar</SectionLink>
+              </CardHeader>
+              <CardContent className="pt-2">
+                {data.deadlines.length === 0 ? (
+                  <EmptyState
+                    icon={CalendarDays}
+                    title="No deadlines this week"
+                    description="Tasks, project deadlines, goals, exams and milestones will appear here."
+                    className="py-8"
+                  />
+                ) : (
+                  <ul className="divide-y divide-line">
+                    {data.deadlines.map((entry) => {
+                      const meta = CALENDAR_TYPES[entry.type] ?? CALENDAR_TYPES.milestone;
+                      return (
+                        <li
+                          key={entry.id}
+                          className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0"
+                        >
+                          <span
+                            className={cn(
+                              'mt-1.5 h-2 w-2 shrink-0 rounded-full',
+                              DEADLINE_DOT[entry.type] ?? DEADLINE_DOT.milestone,
+                            )}
+                            aria-hidden="true"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-medium text-ink">
+                              {entry.title}
+                            </p>
+                            <p className="truncate text-[11px] text-faint">
+                              {entry.context ? `${entry.context} · ` : ''}
+                              {entry.detail ?? meta.label}
+                            </p>
+                          </div>
+                          <div className="shrink-0 text-right">
+                            <p className="text-xs font-medium text-ink">
+                              {formatDateShort(entry.date)}
+                            </p>
+                            <p className="text-[10px] text-faint">
+                              {relativeDay(entry.date)}
+                            </p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-start justify-between gap-3">
+                <CardTitle>Recent notes</CardTitle>
+                <SectionLink to="/notes">Notes</SectionLink>
+              </CardHeader>
+              <CardContent className="pt-2">
+                {data.notes.recent.length === 0 ? (
+                  <EmptyState
+                    icon={StickyNote}
+                    title="No notes yet"
+                    description="Capture an idea and it will show up here."
+                    className="py-8"
+                  />
+                ) : (
+                  <ul className="divide-y divide-line">
+                    {data.notes.recent.map((note) => (
+                      <li key={note.id} className="py-2.5 first:pt-0 last:pb-0">
+                        <Link
+                          to="/notes"
+                          className="group flex items-start gap-2"
+                        >
+                          <StickyNote
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-faint"
+                            aria-hidden="true"
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-ink group-hover:text-accent">
+                              {note.title}
+                            </p>
+                            <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-muted">
+                              {note.content || 'Empty note'}
+                            </p>
+                          </div>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="mt-3 border-t border-line pt-3 text-[11px] text-faint">
+                  {data.notes.count} note{data.notes.count === 1 ? '' : 's'} stored
+                  locally.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            <Card>
+              <CardHeader className="flex flex-row items-start justify-between gap-3">
+                <div>
+                  <CardTitle>Active projects</CardTitle>
+                  <p className="mt-1 text-sm text-muted">
+                    {data.projectCount} active project
+                    {data.projectCount === 1 ? '' : 's'}.
+                  </p>
+                </div>
+                <SectionLink to="/projects">Open</SectionLink>
+              </CardHeader>
+              <CardContent className="pt-2">
+                {data.projects.length === 0 ? (
+                  <EmptyState
+                    icon={FolderKanban}
+                    title="No active projects"
+                    description="Start a project to track progress and milestones."
+                    className="py-8"
+                  />
+                ) : (
+                  <ul className="space-y-3.5">
+                    {data.projects.map((project) => (
+                      <li key={project.id}>
+                        <div className="flex items-center justify-between gap-3 text-sm">
+                          <Link
+                            to="/projects"
+                            className="min-w-0 truncate font-medium text-ink hover:text-accent"
+                          >
+                            {project.name}
+                          </Link>
+                          <span className="shrink-0 text-xs text-muted">
+                            {project.progress}%
+                          </span>
+                        </div>
+                        <ProgressBar
+                          value={project.progress}
+                          className="mt-1.5"
+                          size="sm"
+                        />
+                        <div className="mt-1 flex items-center justify-between text-[11px] text-faint">
+                          <span>
+                            {project.completedMilestoneCount}/
+                            {project.milestoneCount} milestones
+                          </span>
+                          <span>
+                            {project.deadline
+                              ? `Due ${formatDateShort(project.deadline)}`
+                              : 'No deadline'}
+                          </span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-start justify-between gap-3">
+                <div>
+                  <CardTitle>Active goals</CardTitle>
+                  <p className="mt-1 text-sm text-muted">
+                    {data.goalCount} active goal{data.goalCount === 1 ? '' : 's'}.
+                  </p>
+                </div>
+                <SectionLink to="/goals">Open</SectionLink>
+              </CardHeader>
+              <CardContent className="pt-2">
+                {data.goals.length === 0 ? (
+                  <EmptyState
+                    icon={Target}
+                    title="No active goals"
+                    description="Set a goal and update progress as you move forward."
+                    className="py-8"
+                  />
+                ) : (
+                  <ul className="space-y-3.5">
+                    {data.goals.map((goal) => (
+                      <li key={goal.id}>
+                        <div className="flex items-center justify-between gap-3 text-sm">
+                          <Link
+                            to="/goals"
+                            className="min-w-0 truncate font-medium text-ink hover:text-accent"
+                          >
+                            {goal.title}
+                          </Link>
+                          <span className="shrink-0 text-xs text-muted">
+                            {goal.progress}%
+                          </span>
+                        </div>
+                        <ProgressBar
+                          value={goal.progress}
+                          tone={goal.progress >= 100 ? 'positive' : 'accent'}
+                          className="mt-1.5"
+                          size="sm"
+                        />
+                        <div className="mt-1 flex items-center justify-between text-[11px] text-faint">
+                          <span>
+                            {goal.completedMilestoneCount}/{goal.milestoneCount}{' '}
+                            milestones
+                          </span>
+                          <span>
+                            {goal.targetDate
+                              ? `Target ${formatDateShort(goal.targetDate)}`
+                              : 'No target date'}
+                          </span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-card border border-line bg-surface-raised px-4 py-3 text-[11px] text-faint">
+            <span className="inline-flex items-center gap-1.5">
+              <CircleAlert className="h-3.5 w-3.5" aria-hidden="true" />
+              {data.tasks.overdueCount} overdue
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+              {data.tasks.upcomingCount} upcoming
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Target className="h-3.5 w-3.5" aria-hidden="true" />
+              {data.study.subjectCount} subjects
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Wallet className="h-3.5 w-3.5" aria-hidden="true" />
+              All amounts in {currency}
+            </span>
+            <span className="sm:ml-auto">Everything stored locally.</span>
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

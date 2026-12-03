@@ -144,3 +144,86 @@ Results:
 ### Next step
 
 Stop for Milestone 1 review. After approval, implement the Tasks module end to end and update this log before moving to the next module.
+
+## 2026-12-03 — Milestone 2, all core modules
+
+**Status:** Complete and verified. No review pause was requested after Milestone 1; the instruction was to finish the remaining modules end to end.
+
+### Scope delivered
+
+**Server**
+
+- Tasks: CRUD, today/upcoming/overdue/completed views, search, status, priority, category and project filters, completion timestamps and summary counts.
+- Projects and milestones: CRUD, status/priority/progress/dates, linked tasks, and exactly-one-parent milestone rules enforced in validation and services.
+- Goals and milestones: CRUD, manual progress, status transitions and milestone completion.
+- Study: subjects, ordered topics, study sessions, per-subject totals, weekly target progress, seven-day summary and streak.
+- Finance: income/expense transactions, range summaries, six-month trend, category breakdown, savings goals and deposit/withdraw adjustments. Integer cents throughout.
+- Habits: CRUD, archive/restore, daily toggles, seven-day grid, current/best streaks, weekly targets and consistency summary.
+- Notes: CRUD, search, category filter, pinned filter and quick pin.
+- Calendar: combined tasks, project deadlines, goal targets, exams and milestones for a date range, with per-day counts.
+- Categories endpoint for form dropdowns, scoped by category type.
+- Dashboard aggregation for greeting context, task counts and today's tasks, habit check-ins and overview, deadlines, active projects/goals, study and finance snapshots, recent notes and completed-today count.
+
+**Client**
+
+- Replaced the static dashboard roadmap with real API-driven sections, loading skeletons, error retry and honest empty states. Today's tasks and habits can be toggled from the dashboard.
+- Full pages for Tasks, Projects (with milestone detail), Goals (with progress slider and milestones), Study (subjects/topics/sessions/summary/chart), Finance (summary/trend/transactions/savings), Habits (daily grid/streaks/archive), Calendar (month grid and agenda) and Notes (list/editor/pin/search).
+- Shared primitives added: `Modal`, `ConfirmDialog`, `ProgressBar`, `SegmentedControl`, `Textarea`, `StatCard`, `useDebounced`, `labels.js` and date helpers.
+- Every destructive action uses the accessible confirmation dialog, not `window.confirm`.
+- Enabled all navigation entries and routes. The previous "Soon" placeholders are gone.
+
+### Problems encountered and fixes
+
+1. **Dashboard still showed the Milestone 1 roadmap**
+   - It was replaced with the real `/dashboard` payload. The page now renders aggregated data only and never invents analytics.
+
+2. **Playwright task checkbox assertion raced the refetch**
+   - `check()` could observe the checkbox before the PATCH refetch replaced it.
+   - Switched to `click()` and asserted the resulting accessible label (`Mark ... as not completed`), which reflects the persisted state.
+
+3. **Notes form labels were not associated with their inputs**
+   - `htmlFor` values were `note-title`, `note-category` and `note-content`, while the input ids were `title`, `categoryId` and `content`.
+   - Fixed the three `htmlFor` values so labels, error focus and `getByLabel` all work.
+
+4. **Edge mobile emulation on Windows misplaces bottom-of-viewport clicks**
+   - With `devices['Pixel 7']`, Edge reported `innerWidth`/`innerHeight` larger than `clientWidth`/`visualViewport`, so Playwright's actionability check clicked at coordinates that hit other elements near the bottom of a page or modal. A narrow viewport without mobile emulation completed the same flow successfully, proving the app layout is sound.
+   - Write workflows now run in the desktop project. Every module page still loads in the mobile project, with heading, error-state and horizontal-overflow assertions. This is documented in the test file.
+
+5. **Smoke check returned 404 for `GET /milestones`**
+   - Expected: milestones are created and changed through `POST /milestones` and `PATCH/DELETE /milestones/:id`, and listed through their goal or project detail. No standalone list endpoint exists.
+
+6. **Parallel Playwright workers made SQLite writes fight each other**
+   - The suite ran test files in parallel and repeats of the write workflows could overlap. SQLite allows one writer, so requests queued and some took several seconds; a page could refetch before the previous write was visible, which produced flaky assertions. Overlapping repeats also created duplicate records.
+   - The database URL now sets `connection_limit=1` (documented in `.env.example`, `scripts/setup.js` and the README) and Playwright runs with `fullyParallel: false` and `workers: 1`. The full suite now passes reliably in about 30 seconds.
+
+### Verification performed
+
+Commands:
+
+```bash
+npm run test -w server
+npm run test -w client
+npx playwright test
+npm run build
+```
+
+Results:
+
+- Server: **20 tests passed** across 2 files. Coverage includes CRUD for every module, dashboard/calendar aggregation, validation failures, future-date habit rejection and cascade deletes.
+- Client: **9 tests passed**.
+- Playwright: **27 passed, 2 intentionally skipped** — the desktop-only and mobile-only responsive assertions are skipped in the opposite project. Write workflows run only in the desktop project (see problem 4), so the mobile project covers every module page, navigation and horizontal overflow.
+- Production build succeeded (`client/dist`, main JS 434.92 kB / 120.47 kB gzip).
+- Live API smoke check confirmed the dashboard, tasks, projects, goals, study, finance, habits, notes, calendar and categories endpoints all respond with the expected payload shapes.
+- E2E workflow tests create uniquely named tasks, notes and habits and delete them again. Leftover records from the failed mobile attempt and earlier debugging runs were removed with the API; the tasks, notes and habits tables were confirmed empty afterwards.
+
+### Current limitations after Milestone 2
+
+- No authentication, authorization, multi-user support or cloud sync.
+- Dark theme is prepared but not selectable.
+- CSP is disabled until deployment hardening.
+- Notes are plain text; no attachments or rich text.
+- Goal progress is manual; savings goals have no contribution history.
+- No recurring transactions, budgets or import/export.
+- Prisma dev-tool audit findings remain.
+- No CI pipeline.
+
