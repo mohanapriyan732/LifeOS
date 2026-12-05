@@ -10,11 +10,11 @@ export function PageHeader({ eyebrow, title, description, actions, className }) 
     >
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="text-2xl font-semibold leading-tight tracking-[-0.035em] text-ink sm:text-[1.7rem]">
+        <h1 className="text-2xl font-semibold leading-tight tracking-[-0.04em] text-ink sm:text-[2rem]">
           {title}
         </h1>
         {description ? (

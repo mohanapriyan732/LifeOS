@@ -43,6 +43,7 @@ import { ProgressBar } from '../components/ui/ProgressBar.jsx';
 import { SegmentedControl } from '../components/ui/SegmentedControl.jsx';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
 import { StatCard } from '../components/ui/StatCard.jsx';
+import { DashboardFox, SleepingCatIllustration } from '../components/ui/DashboardArtwork.jsx';
 import { cn } from '../lib/cn.js';
 
 const DEADLINE_DOT = {
@@ -77,12 +78,12 @@ const DENSITY_CLASSES = {
 function DashboardSkeleton() {
   return (
     <div className="space-y-6" role="status" aria-label="Loading your dashboard">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[0, 1, 2, 3].map((item) => (
           <Skeleton key={item} className="h-24" />
         ))}
       </div>
-      <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid gap-5 lg:grid-cols-[7fr_5fr]">
         <Skeleton className="h-80" />
         <Skeleton className="h-80" />
       </div>
@@ -268,9 +269,9 @@ export default function DashboardPage() {
   return (
     <div className={cn('dashboard-page', densityClasses.page)}>
       <PageHeader
-        eyebrow={rangeLabels[timeRange]}
+        eyebrow={dateLabel}
         title={`${greeting}.`}
-        description={dateLabel}
+        className="dashboard-hero rounded-card border border-accent/15 bg-surface-raised/75 p-4 shadow-card sm:p-6"
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <SegmentedControl
@@ -309,7 +310,7 @@ export default function DashboardPage() {
         </Card>
       ) : data ? (
         <>
-          <div className={cn('grid sm:grid-cols-2 xl:grid-cols-4', densityClasses.metrics)}>
+          <div className={cn('grid sm:grid-cols-2 lg:grid-cols-4', densityClasses.metrics)}>
             <StatCard
               icon={ListChecks}
               label="Due today"
@@ -343,7 +344,7 @@ export default function DashboardPage() {
             />
           </div>
 
-          <div className={cn('grid lg:grid-cols-[1.6fr_1fr]', densityClasses.grid)}>
+          <div className={cn('grid lg:grid-cols-[7fr_5fr]', densityClasses.grid)}>
             <Card className="overflow-hidden">
               <CardHeader className="flex flex-row items-start justify-between gap-3">
                 <div>
@@ -358,20 +359,22 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent className="px-0 pb-0 pt-2">
                 {data.tasks.today.length === 0 ? (
-                  <EmptyState
-                    icon={ListChecks}
-                    title="Nothing due today"
-                    description="Add a task with today's date, or enjoy the clear runway."
-                    action={
-                      <Link
-                        to="/tasks"
-                        className={buttonStyles({ variant: 'secondary', size: 'sm' })}
-                      >
-                        Add a task
-                      </Link>
-                    }
-                    className="py-9"
-                  />
+                  <div className="dashboard-task-empty flex flex-col items-center">
+                    <SleepingCatIllustration />
+                    <EmptyState
+                      title="Nothing due today"
+                      description="Add a task with today's date, or enjoy the clear runway."
+                      action={
+                        <Link
+                          to="/tasks"
+                          className={buttonStyles({ variant: 'secondary', size: 'sm' })}
+                        >
+                          Add a task
+                        </Link>
+                      }
+                      className="py-3"
+                    />
+                  </div>
                 ) : (
                   <ul className="divide-y divide-line border-t border-line">
                     {data.tasks.today.map((task) => {
@@ -510,6 +513,13 @@ export default function DashboardPage() {
                     <span>{data.habitsOverview.weeklyConsistency}% weekly</span>
                   </div>
                 </CardContent>
+                <DashboardFox
+                  completedCount={data.completedToday + data.habitsOverview.completedToday}
+                  completedHabits={data.habitsOverview.completedToday}
+                  activeHabits={data.habitsOverview.activeCount}
+                  openTasks={data.tasks.today.filter((task) => task.status !== 'COMPLETED').length}
+                  taskCount={data.tasks.today.length}
+                />
               </Card>
 
               <Card>

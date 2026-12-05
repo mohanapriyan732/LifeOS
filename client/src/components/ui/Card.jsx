@@ -4,7 +4,7 @@ export function Card({ className, children, interactive = false, ...props }) {
   return (
     <div
       className={cn(
-        'ui-card rounded-card border border-line bg-surface shadow-card',
+        'ui-card min-w-0 rounded-card border border-line bg-surface shadow-card',
         interactive && 'ui-card--interactive',
         className,
       )}

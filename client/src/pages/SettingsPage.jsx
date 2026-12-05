@@ -4,12 +4,14 @@ import {
   Coins,
   Database,
   Globe2,
+  Moon,
   RotateCcw,
   Save,
   Sun,
   UserRound,
 } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { api, ApiError } from '../lib/api.js';
 import { currencyLabel, formatWeekStart } from '../lib/format.js';
@@ -79,6 +81,7 @@ function SettingsSection({ icon: Icon, title, description, children }) {
 
 export default function SettingsPage() {
   const { user, settings, refetch } = useSettings();
+  const { theme } = useTheme();
   const toast = useToast();
   const health = useApi('/health');
 
@@ -338,16 +341,24 @@ export default function SettingsPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <Sun className="h-4 w-4 text-muted" aria-hidden="true" />
+              {theme === 'dark' ? (
+                <Moon className="h-4 w-4 text-muted" aria-hidden="true" />
+              ) : (
+                <Sun className="h-4 w-4 text-muted" aria-hidden="true" />
+              )}
               <CardTitle>Appearance</CardTitle>
             </div>
           </CardHeader>
           <CardContent>
             <div className="flex items-center justify-between gap-4 rounded-control border border-line px-3.5 py-3">
               <div>
-                <p className="text-sm font-medium text-ink">Light theme</p>
+                <p className="text-sm font-medium text-ink">
+                  {theme === 'dark' ? 'Dark theme' : 'Light theme'}
+                </p>
                 <p className="mt-0.5 text-xs leading-5 text-muted">
-                  Clean, warm and built for long working sessions.
+                  {theme === 'dark'
+                    ? 'Twilight tones with soft lavender and warm peach accents.'
+                    : 'Clean, warm and built for long working sessions.'}
                 </p>
               </div>
               <Badge variant="success">Active</Badge>

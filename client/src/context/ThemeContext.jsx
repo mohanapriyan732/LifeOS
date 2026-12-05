@@ -9,7 +9,7 @@ const getInitialTheme = () => {
     const mql = window.matchMedia('(prefers-color-scheme: dark)');
     if (mql.matches) return 'dark';
   }
-  return 'light';
+  return 'dark';
 };
 
 const ThemeContext = createContext({

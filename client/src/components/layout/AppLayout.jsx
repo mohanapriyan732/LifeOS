@@ -64,7 +64,7 @@ function TopBar({ collapsed, setCollapsed, theme, toggleTheme, user, setMobileOp
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
   const userMenuButtonRef = useRef(null);
-  const sidebarInset = collapsed ? 'lg:pl-16' : 'lg:pl-64';
+  const sidebarInset = collapsed ? 'lg:pl-16' : 'lg:pl-[232px]';
 
   useEffect(() => {
     if (!userMenuOpen) return;
@@ -89,7 +89,7 @@ function TopBar({ collapsed, setCollapsed, theme, toggleTheme, user, setMobileOp
 
   return (
     <header
-      className={`sticky top-0 z-20 flex h-auto min-h-16 flex-wrap items-center justify-between border-b border-line bg-canvas/95 px-4 py-2 sm:h-16 sm:flex-nowrap sm:px-6 sm:py-0 ${sidebarInset} backdrop-blur transition-colors hover:bg-canvas/98 data-[state=collapsed]:h-14`}
+      className={`sticky top-0 z-20 flex h-auto min-h-16 flex-wrap items-center justify-between border-b border-line bg-canvas/90 px-4 py-2 shadow-sm backdrop-blur-xl sm:h-16 sm:flex-nowrap sm:px-6 sm:py-0 ${sidebarInset} transition-colors hover:bg-canvas/95 data-[state=collapsed]:h-14`}
     >
       <div className="flex shrink-0 items-center gap-3">
         {/* Mobile: open slide-up nav sheet */}
@@ -220,11 +220,11 @@ export function AppLayout() {
   const location = useLocation();
 
   // Sidebar width classes based on collapsed state
-  // Expanded: w-64 (full sidebar), Collapsed: w-16 (rail)
-  const sidebarWidth = collapsed ? 'w-16' : 'w-64';
+  // Expanded: 232px, Collapsed: w-16 (rail)
+  const sidebarWidth = collapsed ? 'w-16' : 'w-[232px]';
   const mainContentLayout = collapsed
     ? 'lg:ml-16 lg:w-[calc(100%-4rem)]'
-    : 'lg:ml-64 lg:w-[calc(100%-16rem)]';
+    : 'lg:ml-[232px] lg:w-[calc(100%-232px)]';
 
   useEffect(() => {
     // When pathname changes, close mobile nav and reset sidebar
@@ -239,7 +239,7 @@ export function AppLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="app-shell min-h-screen bg-canvas">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[70] focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink focus:shadow-popover"
@@ -277,7 +277,7 @@ export function AppLayout() {
       >
         <div
           key={location.pathname}
-          className="page-transition mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 lg:py-10"
+          className="page-transition mx-auto w-full max-w-[1360px] px-4 py-7 sm:px-6 lg:px-8 lg:py-10"
         >
           <Outlet />
         </div>

@@ -15,12 +15,12 @@ export function StatCard({ icon: Icon, label, value, hint, tone = 'neutral', to 
   const content = (
     <Card
       interactive={Boolean(to)}
-      className="flex h-full items-start gap-3 p-4 transition-colors hover:border-line-strong"
+      className="flex h-full items-start gap-3 p-4 transition-colors hover:border-line-strong sm:p-5"
     >
       {Icon ? (
         <span
           className={cn(
-            'grid h-9 w-9 shrink-0 place-items-center rounded-control',
+            'grid h-10 w-10 shrink-0 place-items-center rounded-full',
             iconTones[tone] ?? iconTones.neutral,
           )}
         >
@@ -31,7 +31,7 @@ export function StatCard({ icon: Icon, label, value, hint, tone = 'neutral', to 
         <p className="text-xs font-medium text-muted">{label}</p>
         <p
           key={String(value)}
-          className="stat-card__value mt-0.5 truncate text-xl font-semibold tracking-tight text-ink"
+          className="stat-card__value mt-0.5 truncate font-mono text-xl font-semibold tracking-tight tabular-nums text-ink"
         >
           {value}
         </p>

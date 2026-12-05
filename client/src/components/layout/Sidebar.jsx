@@ -8,10 +8,10 @@ import { NAV_GROUPS } from './navItems.js';
 
 function itemClasses(isActive, collapsed) {
   return cn(
-    'sidebar-nav-item group relative flex h-9 items-center rounded-control text-[13px] font-medium transition-[color,background-color,box-shadow] duration-200',
+    'sidebar-nav-item group relative flex h-9 items-center rounded-full text-[13px] font-medium transition-[color,background-color,box-shadow] duration-200',
     collapsed ? 'justify-center px-0' : 'gap-2.5 px-2.5',
     isActive
-      ? 'is-active bg-accent-soft/80 text-accent shadow-sm'
+      ? 'is-active bg-accent-soft/80 text-accent shadow-sm ring-1 ring-inset ring-accent/20'
       : 'text-muted hover:bg-surface-muted hover:text-ink',
   );
 }
