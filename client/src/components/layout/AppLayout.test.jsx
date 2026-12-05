@@ -1,7 +1,8 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AppLayout } from './AppLayout.jsx';
+import { DAILY_QUOTES, getDailyQuoteIndex } from '../../lib/dailyQuotes.js';
 
 const mocks = vi.hoisted(() => ({
   toggleTheme: vi.fn(),
@@ -97,15 +98,23 @@ describe('AppLayout', () => {
     expect(mocks.toggleTheme).toHaveBeenCalledOnce();
   });
 
-  it('clears the global search field from its clear button', () => {
+  it('shows a stable daily quote and previews another without replacing it', () => {
     renderLayout();
 
-    const search = screen.getByRole('searchbox', { name: 'Global search' });
-    fireEvent.change(search, { target: { value: 'tasks' } });
-    expect(search).toHaveValue('tasks');
+    const inspiration = screen.getByRole('region', { name: 'Daily inspiration' });
+    const getQuote = () => within(inspiration).getByTestId('daily-quote-text');
+    const dailyIndex = getDailyQuoteIndex();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
-    expect(search).toHaveValue('');
+    expect(getQuote()).toHaveTextContent(DAILY_QUOTES[dailyIndex]);
+    expect(screen.queryByRole('searchbox', { name: 'Global search' })).not.toBeInTheDocument();
+
+    fireEvent.click(
+      within(inspiration).getByRole('button', { name: 'Show another quote' }),
+    );
+
+    expect(getQuote()).toHaveTextContent(
+      DAILY_QUOTES[(dailyIndex + 1) % DAILY_QUOTES.length],
+    );
   });
 
   it('uses the browser favicon for the in-app logo mark', () => {

@@ -98,3 +98,27 @@ test.describe('responsive navigation', () => {
     expect(overflow).toBe(false);
   });
 });
+
+test('shows daily inspiration and keeps quote previews temporary', async ({ page }) => {
+  await page.goto('/');
+
+  const inspiration = page.getByRole('region', { name: 'Daily inspiration' });
+  const quote = inspiration.getByTestId('daily-quote-text');
+  await expect(inspiration).toBeVisible();
+  await expect(quote).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: 'Global search' })).toHaveCount(0);
+
+  const dailyQuote = await quote.textContent();
+  await inspiration.getByRole('button', { name: 'Show another quote' }).click();
+  await expect(quote).not.toHaveText(dailyQuote);
+
+  await page.reload();
+  await expect(
+    page.getByRole('region', { name: 'Daily inspiration' }).getByTestId('daily-quote-text'),
+  ).toHaveText(dailyQuote);
+
+  const hasHorizontalOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth + 1,
+  );
+  expect(hasHorizontalOverflow).toBe(false);
+});

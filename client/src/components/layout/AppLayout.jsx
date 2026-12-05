@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, Moon, Sun } from 'lucide-react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useSettings } from '../../context/SettingsContext.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
@@ -10,6 +10,7 @@ import { ErrorState } from '../ui/ErrorState.jsx';
 import { Button } from '../ui/Button.jsx';
 import { MobileNav } from './MobileNav.jsx';
 import { SidebarContent } from './Sidebar.jsx';
+import { DailyQuote } from './DailyQuote.jsx';
 
 // Portal roots used by CommandPalette, ToastContainer, KeyboardShortcutsHelp
 const portalRootIds = ['command-palette-root', 'toast-container-root', 'shortcuts-help-root'];
@@ -58,13 +59,11 @@ function ConnectionError({ error, onRetry }) {
   );
 }
 
-// TopBar component - sticky header with global search, theme toggle, and user menu
+// TopBar component - sticky header with daily inspiration, theme toggle, and user menu
 function TopBar({ collapsed, setCollapsed, theme, toggleTheme, user, setMobileOpen }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
   const userMenuRef = useRef(null);
   const userMenuButtonRef = useRef(null);
-  const searchInputRef = useRef(null);
   const sidebarInset = collapsed ? 'lg:pl-16' : 'lg:pl-64';
 
   useEffect(() => {
@@ -90,9 +89,9 @@ function TopBar({ collapsed, setCollapsed, theme, toggleTheme, user, setMobileOp
 
   return (
     <header
-      className={`sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-canvas/95 px-4 sm:px-6 ${sidebarInset} backdrop-blur transition-colors hover:bg-canvas/98 data-[state=collapsed]:h-14`}
+      className={`sticky top-0 z-20 flex h-auto min-h-16 flex-wrap items-center justify-between border-b border-line bg-canvas/95 px-4 py-2 sm:h-16 sm:flex-nowrap sm:px-6 sm:py-0 ${sidebarInset} backdrop-blur transition-colors hover:bg-canvas/98 data-[state=collapsed]:h-14`}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center gap-3">
         {/* Mobile: open slide-up nav sheet */}
         <Button
           variant="ghost"
@@ -116,51 +115,11 @@ function TopBar({ collapsed, setCollapsed, theme, toggleTheme, user, setMobileOp
         </Button>
         <Logo className="lg:hidden" />
 
-        {/* Global Search - expands on focus */}
-        <div className="relative flex-1 max-w-xs">
-          <svg
-            className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 shrink-0 text-faint"
-            viewBox="0 0 24 24"
-            width="20"
-            height="20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-          <input
-            ref={searchInputRef}
-            type="search"
-            className="w-full px-10 py-2 pl-10 rounded-xl border border-line bg-surface-focus placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-app-accent focus:ring-offset-canvas transition-colors"
-            placeholder="Global search..."
-            aria-label="Global search"
-            autoComplete="off"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            onFocus={(e) => e.target.classList.add('expanded')}
-            onBlur={(e) => e.target.classList.remove('expanded')}
-          />
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full"
-            aria-label="Clear search"
-            disabled={!searchQuery}
-            onClick={() => {
-              setSearchQuery('');
-              searchInputRef.current?.focus();
-            }}
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </Button>
-        </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <DailyQuote />
+
+      <div className="flex shrink-0 items-center gap-2 sm:gap-4">
         {/* Theme toggle */}
         <Button
           variant="ghost"
@@ -294,7 +253,7 @@ export function AppLayout() {
         </div>
       </aside>
 
-      {/* Top bar with global search, theme toggle, and user menu */}
+      {/* Top bar with daily inspiration, theme toggle, and user menu */}
       <TopBar
         collapsed={collapsed}
         setCollapsed={setCollapsed}
