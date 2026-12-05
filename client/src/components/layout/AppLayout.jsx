@@ -114,7 +114,6 @@ function TopBar({ collapsed, setCollapsed, theme, toggleTheme, user, setMobileOp
           <Menu className="h-5 w-5" aria-hidden="true" />
         </Button>
         <Logo className="lg:hidden" />
-
       </div>
 
       <DailyQuote />
@@ -126,16 +125,22 @@ function TopBar({ collapsed, setCollapsed, theme, toggleTheme, user, setMobileOp
           size="icon"
           onClick={toggleTheme}
           aria-label="Toggle theme"
-          className="rounded-full bg-surface-focus transition-colors hover:bg-surface-muted focus-visible:ring-2 focus:ring-ring focus:ring-offset-2"
+          className="group rounded-full bg-surface-focus transition-colors hover:bg-surface-muted focus-visible:ring-2 focus:ring-ring focus:ring-offset-2"
         >
           {theme === 'dark' ? (
             <>
-              <Sun className="h-4 w-4" aria-hidden="true" />
+              <Sun
+                className="h-4 w-4 transition-transform duration-300 group-hover:rotate-12"
+                aria-hidden="true"
+              />
               <span className="text-[9px] font-semibold uppercase tracking-wider">D</span>
             </>
           ) : (
             <>
-              <Moon className="h-4 w-4" aria-hidden="true" />
+              <Moon
+                className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-12"
+                aria-hidden="true"
+              />
               <span className="text-[9px] font-semibold uppercase tracking-wider">L</span>
             </>
           )}
@@ -168,7 +173,10 @@ function TopBar({ collapsed, setCollapsed, theme, toggleTheme, user, setMobileOp
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <path d="M6 9l6 6 6-6" />
+                <path
+                  d="M6 9l6 6 6-6"
+                  className={`origin-center transition-transform duration-200 ${userMenuOpen ? 'rotate-180' : ''}`}
+                />
               </svg>
             </div>
           </Button>
@@ -242,7 +250,7 @@ export function AppLayout() {
       {/* Collapsible Sidebar */}
       <aside
         data-collapsed={collapsed}
-        className={`fixed inset-y-0 left-0 z-30 ${sidebarWidth} border-r border-line bg-surface transition-[width] duration-300 ease-out max-lg:hidden`}
+        className={`sidebar-shell fixed inset-y-0 left-0 z-30 ${sidebarWidth} border-r border-line bg-surface max-lg:hidden`}
       >
         <div className="h-full flex flex-col">
           <SidebarContent
@@ -267,7 +275,10 @@ export function AppLayout() {
         id="main-content"
         className={`w-full ${mainContentLayout}`}
       >
-        <div className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 lg:py-10">
+        <div
+          key={location.pathname}
+          className="page-transition mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 lg:py-10"
+        >
           <Outlet />
         </div>
       </main>

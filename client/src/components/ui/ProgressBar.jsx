@@ -26,7 +26,10 @@ export function ProgressBar({
       aria-label={label}
     >
       <div
-        className={cn('h-full rounded-full transition-[width] duration-300', tones[tone] ?? tones.accent)}
+        className={cn(
+          'progress-bar__fill h-full rounded-full transition-[width] duration-500 ease-out',
+          tones[tone] ?? tones.accent,
+        )}
         style={{ width: `${clamped}%` }}
       />
     </div>

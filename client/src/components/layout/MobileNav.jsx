@@ -61,7 +61,7 @@ export function MobileNav({ open, onClose, user, settings }) {
     <div className="fixed inset-0 z-50 lg:hidden">
       <button
         type="button"
-        className="absolute inset-0 h-full w-full bg-ink/25"
+        className="mobile-nav-backdrop absolute inset-0 h-full w-full bg-ink/25"
         onClick={onClose}
         aria-label="Close navigation"
         tabIndex={-1}
@@ -71,7 +71,7 @@ export function MobileNav({ open, onClose, user, settings }) {
         role="dialog"
         aria-modal="true"
         aria-label="Navigation menu"
-        className="absolute inset-y-0 left-0 w-[min(20rem,86vw)] border-r border-line bg-surface shadow-popover"
+        className="mobile-nav-panel absolute inset-y-0 left-0 w-[min(20rem,86vw)] border-r border-line bg-surface shadow-popover"
       >
         <button
           ref={closeButtonRef}

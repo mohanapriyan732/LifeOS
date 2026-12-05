@@ -20,7 +20,8 @@ const sizes = {
 
 export function buttonStyles({ variant = 'primary', size = 'md', className } = {}) {
   return cn(
-    'inline-flex select-none items-center justify-center rounded-control font-medium transition-colors',
+    'inline-flex select-none items-center justify-center rounded-control font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out',
+    'motion-safe:enabled:active:scale-[0.98]',
     'disabled:pointer-events-none disabled:opacity-55',
     variants[variant] ?? variants.primary,
     sizes[size] ?? sizes.md,

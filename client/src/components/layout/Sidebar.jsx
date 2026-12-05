@@ -8,10 +8,10 @@ import { NAV_GROUPS } from './navItems.js';
 
 function itemClasses(isActive, collapsed) {
   return cn(
-    'group flex h-9 items-center rounded-control text-[13px] font-medium transition-colors',
+    'sidebar-nav-item group relative flex h-9 items-center rounded-control text-[13px] font-medium transition-[color,background-color,box-shadow] duration-200',
     collapsed ? 'justify-center px-0' : 'gap-2.5 px-2.5',
     isActive
-      ? 'bg-accent-soft text-accent'
+      ? 'is-active bg-accent-soft/80 text-accent shadow-sm'
       : 'text-muted hover:bg-surface-muted hover:text-ink',
   );
 }
@@ -82,8 +82,14 @@ export function SidebarContent({ user, settings, onNavigate, collapsed = false }
                       title={collapsed ? item.label : undefined}
                       className={({ isActive }) => itemClasses(isActive, collapsed)}
                     >
-                      <Icon className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
-                      <span className={collapsed ? 'sr-only' : undefined}>
+                      <Icon
+                        className="h-[17px] w-[17px] shrink-0 transition-transform duration-200 group-hover:scale-105 group-active:scale-95"
+                        aria-hidden="true"
+                      />
+                      <span
+                        className="sidebar-nav-label"
+                        aria-hidden={collapsed || undefined}
+                      >
                         {item.label}
                       </span>
                     </NavLink>
@@ -107,8 +113,16 @@ export function SidebarContent({ user, settings, onNavigate, collapsed = false }
           title={collapsed ? 'Settings' : undefined}
           className={({ isActive }) => itemClasses(isActive, collapsed)}
         >
-          <Settings className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
-          <span className={collapsed ? 'sr-only' : undefined}>Settings</span>
+          <Settings
+            className="h-[17px] w-[17px] shrink-0 transition-transform duration-200 group-hover:rotate-6"
+            aria-hidden="true"
+          />
+          <span
+            className="sidebar-nav-label"
+            aria-hidden={collapsed || undefined}
+          >
+            Settings
+          </span>
         </NavLink>
 
         <div

@@ -10,12 +10,12 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center px-6 py-12 text-center',
+        'empty-state flex flex-col items-center justify-center px-6 py-12 text-center',
         className,
       )}
     >
       {Icon ? (
-        <div className="mb-4 grid h-11 w-11 place-items-center rounded-full bg-surface-muted text-muted">
+        <div className="empty-state__icon mb-4 grid h-11 w-11 place-items-center rounded-full bg-accent-soft text-accent ring-4 ring-surface-muted/50">
           <Icon className="h-5 w-5" aria-hidden="true" />
         </div>
       ) : null}

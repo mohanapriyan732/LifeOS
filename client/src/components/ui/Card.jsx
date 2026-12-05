@@ -1,10 +1,11 @@
 import { cn } from '../../lib/cn.js';
 
-export function Card({ className, children, ...props }) {
+export function Card({ className, children, interactive = false, ...props }) {
   return (
     <div
       className={cn(
-        'rounded-card border border-line bg-surface shadow-card',
+        'ui-card rounded-card border border-line bg-surface shadow-card',
+        interactive && 'ui-card--interactive',
         className,
       )}
       {...props}

@@ -94,10 +94,13 @@ function SectionLink({ to, children }) {
   return (
     <Link
       to={to}
-      className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+      className="group inline-flex items-center gap-1 text-xs font-medium text-accent transition-colors hover:underline"
     >
       {children}
-      <ArrowRight className="h-3 w-3" aria-hidden="true" />
+      <ArrowRight
+        className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5"
+        aria-hidden="true"
+      />
     </Link>
   );
 }
@@ -263,7 +266,7 @@ export default function DashboardPage() {
   // The sortable arrayMove helper is available but needs widget IDs
 
   return (
-    <div className={densityClasses.page}>
+    <div className={cn('dashboard-page', densityClasses.page)}>
       <PageHeader
         eyebrow={rangeLabels[timeRange]}
         title={`${greeting}.`}

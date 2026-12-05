@@ -600,7 +600,7 @@
 }
 
 .daily-quote__text {
-  animation: daily-quote-enter 360ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+  animation: daily-quote-enter 360ms cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
 }
 
 .daily-quote__sparkle {
@@ -614,6 +614,208 @@
 @media (prefers-reduced-motion: reduce) {
   .daily-quote__text,
   .daily-quote__sparkle {
+    animation: none;
+  }
+}
+
+:root {
+  --app-card-hover-shadow:
+    0 12px 28px rgb(29 34 31 / 0.075), 0 2px 6px rgb(29 34 31 / 0.04);
+}
+
+[data-theme='dark'] {
+  --app-card-hover-shadow:
+    0 14px 30px rgb(0 0 0 / 0.25), 0 2px 8px rgb(0 0 0 / 0.18);
+}
+
+.ui-card {
+  transition:
+    transform 200ms cubic-bezier(0.2, 0.7, 0.25, 1),
+    border-color 200ms ease,
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.sidebar-shell {
+  transition: width 240ms cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+
+.sidebar-nav-item::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 3px;
+  height: 16px;
+  border-radius: 0 999px 999px 0;
+  background: var(--app-accent);
+  content: '';
+  opacity: 0;
+  transform: translate(-3px, -50%) scaleY(0.7);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.sidebar-nav-item.is-active::before {
+  opacity: 1;
+  transform: translate(0, -50%) scaleY(1);
+}
+
+.sidebar-nav-label {
+  display: block;
+  flex: 1 1 auto;
+  max-width: 10rem;
+  overflow: hidden;
+  opacity: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    max-width 200ms ease,
+    opacity 160ms ease;
+}
+
+[data-collapsed='true'] .sidebar-nav-label {
+  flex: 0 1 0;
+  max-width: 0;
+  opacity: 0;
+}
+
+.page-transition {
+  animation: page-transition-in 220ms cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
+}
+
+.dashboard-page > :nth-child(n + 2) {
+  animation: dashboard-section-in 420ms cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
+}
+
+.dashboard-page > :nth-child(2) {
+  animation-delay: 30ms;
+}
+
+.dashboard-page > :nth-child(3) {
+  animation-delay: 65ms;
+}
+
+.dashboard-page > :nth-child(4) {
+  animation-delay: 100ms;
+}
+
+.dashboard-page > :nth-child(5) {
+  animation-delay: 135ms;
+}
+
+.dashboard-page > :nth-child(6) {
+  animation-delay: 170ms;
+}
+
+.stat-card__value {
+  animation: stat-value-in 240ms cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
+}
+
+.empty-state__icon {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.mobile-nav-backdrop {
+  animation: mobile-backdrop-in 160ms ease-out both;
+}
+
+.mobile-nav-panel {
+  animation: mobile-panel-in 220ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ui-card:hover {
+    border-color: var(--app-line-strong);
+    box-shadow: var(--app-card-hover-shadow);
+  }
+
+  .ui-card--interactive:hover {
+    transform: translateY(-2px);
+  }
+
+  .empty-state:hover .empty-state__icon {
+    transform: translateY(-2px) scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):active {
+    transform: scale(0.98);
+  }
+}
+
+@keyframes page-transition-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dashboard-section-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stat-value-in {
+  from {
+    opacity: 0.45;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mobile-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mobile-panel-in {
+  from {
+    opacity: 0.8;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-card,
+  .sidebar-shell,
+  .sidebar-nav-item::before,
+  .sidebar-nav-label,
+  .empty-state__icon {
+    transition: none;
+  }
+
+  .page-transition,
+  .dashboard-page > :nth-child(n + 2),
+  .stat-card__value,
+  .mobile-nav-backdrop,
+  .mobile-nav-panel {
     animation: none;
   }
 }

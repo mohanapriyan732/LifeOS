@@ -13,7 +13,10 @@ const iconTones = {
 
 export function StatCard({ icon: Icon, label, value, hint, tone = 'neutral', to }) {
   const content = (
-    <Card className="flex h-full items-start gap-3 p-4 transition-colors hover:border-line-strong">
+    <Card
+      interactive={Boolean(to)}
+      className="flex h-full items-start gap-3 p-4 transition-colors hover:border-line-strong"
+    >
       {Icon ? (
         <span
           className={cn(
@@ -26,7 +29,10 @@ export function StatCard({ icon: Icon, label, value, hint, tone = 'neutral', to 
       ) : null}
       <div className="min-w-0">
         <p className="text-xs font-medium text-muted">{label}</p>
-        <p className="mt-0.5 truncate text-xl font-semibold tracking-tight text-ink">
+        <p
+          key={String(value)}
+          className="stat-card__value mt-0.5 truncate text-xl font-semibold tracking-tight text-ink"
+        >
           {value}
         </p>
         {hint ? <p className="mt-0.5 truncate text-xs text-faint">{hint}</p> : null}
