@@ -36,5 +36,9 @@
     "prisma@6.19.3": true,
     "@prisma/client@6.19.3": true,
     "@prisma/engines@6.19.3": true
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.17",
+    "@neon/env": "^2.1.20"
   }
 }

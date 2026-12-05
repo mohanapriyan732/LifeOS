@@ -5,9 +5,11 @@ import { z } from 'zod';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const envPath = path.resolve(currentDir, '../../.env');
+const localEnvPath = path.resolve(currentDir, '../../../.env.local');
 
 // dotenv does not override variables that already exist. This is important for
 // tests, which point DATABASE_URL at a disposable database before loading the app.
+dotenv.config({ path: localEnvPath, quiet: true });
 dotenv.config({ path: envPath, quiet: true });
 
 const envSchema = z.object({

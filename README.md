@@ -78,6 +78,8 @@ LOCAL_USER_NAME="Local User"
 
 `server/.env` is gitignored. Never commit real secrets or personal database paths.
 
+For local Neon development, the Neon CLI writes its environment variables to the root `.env.local` file, which is also gitignored. The server loads this file before `server/.env`: `DATABASE_URL` is used by the running app, while Prisma migration commands use `DATABASE_URL_UNPOOLED` when Neon provides it.
+
 ## Free deployment (Render + Neon)
 
 Render's free web service has an ephemeral filesystem, so it must not store the production SQLite database. LifeOS supports PostgreSQL for hosting while retaining SQLite for local development and tests.
