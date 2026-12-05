@@ -14,6 +14,8 @@ const sizes = {
   sm: 'h-9 gap-1.5 px-3 text-[13px]',
   md: 'h-10 gap-2 px-4 text-sm',
   lg: 'h-11 gap-2 px-5 text-sm',
+  icon: 'h-9 w-9 shrink-0 gap-1 p-0',
+  'icon-sm': 'h-7 w-7 shrink-0 gap-0 p-0',
 };
 
 export function buttonStyles({ variant = 'primary', size = 'md', className } = {}) {

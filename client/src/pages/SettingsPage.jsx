@@ -353,8 +353,7 @@ export default function SettingsPage() {
               <Badge variant="success">Active</Badge>
             </div>
             <p className="mt-3 text-xs leading-5 text-faint">
-              Dark theme tokens are prepared in the design system. The switch
-              will appear after every module has been audited for dark mode.
+              Theme preferences are saved to your local storage.
             </p>
           </CardContent>
         </Card>

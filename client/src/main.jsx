@@ -6,15 +6,21 @@ import './styles/index.css';
 import App from './App.jsx';
 import { SettingsProvider } from './context/SettingsContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
+import { ShortcutsProvider } from './context/ShortcutsContext.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <ToastProvider>
-        <SettingsProvider>
-          <App />
-        </SettingsProvider>
-      </ToastProvider>
+      <ThemeProvider>
+        <ShortcutsProvider>
+          <ToastProvider>
+            <SettingsProvider>
+              <App />
+            </SettingsProvider>
+          </ToastProvider>
+        </ShortcutsProvider>
+      </ThemeProvider>
     </BrowserRouter>
   </StrictMode>,
 );

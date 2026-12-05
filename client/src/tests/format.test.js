@@ -4,33 +4,17 @@ import {
   formatCurrency,
   formatDateLong,
   formatWeekStart,
-  getGreeting,
   getInitials,
+  getWelcomeMessage,
 } from '../lib/format.js';
 
-describe('getGreeting', () => {
-  it('uses morning, afternoon and evening boundaries', () => {
-    expect(
-      getGreeting('Ada Lovelace', 'UTC', new Date('2026-12-03T08:59:00Z')),
-    ).toBe('Good morning, Ada');
-    expect(
-      getGreeting('Ada Lovelace', 'UTC', new Date('2026-12-03T12:00:00Z')),
-    ).toBe('Good afternoon, Ada');
-    expect(
-      getGreeting('Ada Lovelace', 'UTC', new Date('2026-12-03T18:00:00Z')),
-    ).toBe('Good evening, Ada');
+describe('getWelcomeMessage', () => {
+  it('uses the first name in a time-independent welcome', () => {
+    expect(getWelcomeMessage('Ada Lovelace')).toBe('Welcome back, Ada');
   });
 
   it('handles a missing name without leaving stray punctuation', () => {
-    expect(getGreeting('', 'UTC', new Date('2026-12-03T08:00:00Z'))).toBe(
-      'Good morning',
-    );
-  });
-
-  it('uses the supplied time zone for the local hour', () => {
-    expect(
-      getGreeting('Abina', 'Asia/Kolkata', new Date('2026-12-03T16:00:00Z')),
-    ).toBe('Good evening, Abina');
+    expect(getWelcomeMessage('')).toBe('Welcome back');
   });
 });
 

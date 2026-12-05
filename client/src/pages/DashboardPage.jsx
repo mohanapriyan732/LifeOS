@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -16,6 +16,8 @@ import {
   Wallet,
 } from 'lucide-react';
 import { api } from '../lib/api.js';
+import { useDndContext } from '@dnd-kit/core';
+import { arrayMove } from '@dnd-kit/sortable';
 import { useApi } from '../hooks/useApi.js';
 import { useSettings } from '../context/SettingsContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -29,7 +31,7 @@ import {
 import {
   formatCurrency,
   formatDateLong,
-  getGreeting,
+  getWelcomeMessage,
 } from '../lib/format.js';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Button, buttonStyles } from '../components/ui/Button.jsx';
@@ -38,6 +40,7 @@ import { EmptyState } from '../components/ui/EmptyState.jsx';
 import { ErrorState } from '../components/ui/ErrorState.jsx';
 import { PageHeader } from '../components/ui/PageHeader.jsx';
 import { ProgressBar } from '../components/ui/ProgressBar.jsx';
+import { SegmentedControl } from '../components/ui/SegmentedControl.jsx';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
 import { StatCard } from '../components/ui/StatCard.jsx';
 import { cn } from '../lib/cn.js';
@@ -48,6 +51,27 @@ const DEADLINE_DOT = {
   goal: 'bg-warning',
   exam: 'bg-danger',
   milestone: 'bg-line-strong',
+};
+
+const DENSITY_CLASSES = {
+  compact: {
+    page: 'space-y-4',
+    metrics: 'gap-2',
+    grid: 'gap-3',
+    stack: 'space-y-3',
+  },
+  comfortable: {
+    page: 'space-y-6',
+    metrics: 'gap-3',
+    grid: 'gap-5',
+    stack: 'space-y-5',
+  },
+  spacious: {
+    page: 'space-y-8',
+    metrics: 'gap-4',
+    grid: 'gap-7',
+    stack: 'space-y-7',
+  },
 };
 
 function DashboardSkeleton() {
@@ -80,14 +104,106 @@ function SectionLink({ to, children }) {
 
 export default function DashboardPage() {
   const { user, settings } = useSettings();
+  const currency = settings?.currency ?? 'USD';
   const toast = useToast();
   const dashboard = useApi('/dashboard');
   const [busyKey, setBusyKey] = useState(null);
+  const [density, setDensity] = useState('comfortable');
+  const [timeRange, setTimeRange] = useState('today');
 
-  const greeting = getGreeting(user?.name, settings?.timezone);
+  const greeting = getWelcomeMessage(user?.name);
   const dateLabel = formatDateLong(new Date(), settings?.timezone);
-  const data = dashboard.data;
-  const currency = data?.context?.currency ?? settings?.currency ?? 'USD';
+
+  // Time range filter helper
+  const rangeLabels = {
+    today: 'Today',
+    this_week: 'This Week',
+    this_month: 'This Month',
+    all_time: 'All Time',
+  };
+  const rangeOptions = Object.entries(rangeLabels).map(([value, label]) => ({
+    value,
+    label,
+  }));
+  const densityClasses = DENSITY_CLASSES[density];
+
+  // Filter data based on time range
+  const filterDataByRange = useCallback((data) => {
+    if (!data) return data;
+    const now = new Date();
+    const todayStart = new Date(now.setHours(0, 0, 0, 0));
+    const weekStart = new Date(now);
+    weekStart.setDate(weekStart.getDate() - weekStart.getDay());
+    weekStart.setHours(0, 0, 0, 0);
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    const filtered = { ...data };
+
+    // Filter tasks today/overdue/upcoming
+    if (filtered.tasks) {
+      if (timeRange === 'today') {
+        filtered.tasks.today = filtered.tasks.today.filter((task) => {
+          const due = new Date(task.dueDate);
+          return due >= todayStart && due < new Date(todayStart.getTime() + 86400000);
+        });
+        filtered.tasks.upcomingCount = 0;
+      } else if (timeRange === 'this_week') {
+        filtered.tasks.today = filtered.tasks.today.filter((task) => {
+          const due = new Date(task.dueDate);
+          return due >= weekStart && due < new Date(todayStart.getTime() + 86400000);
+        });
+        filtered.tasks.upcomingCount = filtered.tasks.openCount;
+      } else if (timeRange === 'this_month') {
+        filtered.tasks.today = filtered.tasks.today.filter((task) => {
+          const due = new Date(task.dueDate);
+          return due >= monthStart && due < new Date(todayStart.getTime() + 86400000);
+        });
+      }
+      // all_time shows all tasks unchanged
+    }
+
+    // Filter habits
+    if (filtered.habitsOverview && timeRange !== 'all_time') {
+      // No change needed for habits - they track lifetime streaks
+    }
+
+    // Filter finance
+    if (filtered.finance) {
+      // No time-based filtering for finance balance
+    }
+
+    // Filter deadlines
+    if (filtered.deadlines && timeRange !== 'all_time') {
+      filtered.deadlines = filtered.deadlines.filter((entry) => {
+        const entryDate = new Date(entry.date);
+        if (timeRange === 'today') {
+          return entryDate >= todayStart && entryDate < new Date(todayStart.getTime() + 86400000);
+        }
+        if (timeRange === 'this_week') {
+          return entryDate >= weekStart && entryDate < new Date(todayStart.getTime() + 86400000);
+        }
+        if (timeRange === 'this_month') {
+          return entryDate >= monthStart && entryDate < new Date(todayStart.getTime() + 86400000);
+        }
+        return true;
+      });
+    }
+
+    // Filter notes
+    if (filtered.notes && timeRange !== 'all_time') {
+      const now = new Date();
+      if (timeRange === 'today') {
+        filtered.notes.recent = filtered.notes.recent.filter((note) => {
+          const noteDate = new Date(note.createdAt || note.date || 0);
+          return noteDate >= todayStart && noteDate < new Date(todayStart.getTime() + 86400000);
+        });
+      }
+    }
+
+    return filtered;
+  }, [timeRange]);
+
+  const data = filterDataByRange(dashboard.data) ?? null;
 
   async function toggleTask(task) {
     setBusyKey(`task:${task.id}`);
@@ -115,20 +231,66 @@ export default function DashboardPage() {
     }
   }
 
+  // Drag-rearrange state for dashboard widgets
+  const [dragOverSet, setDragOverSet] = useState(new Set());
+  const [activeUID, setActiveUID] = useState(null);
+  const [draggingUID, setDraggingUID] = useState(null);
+
+  const dndContext = useDndContext();
+
+  const dndProps = useDndContext({
+    onDragStart: (event) => {
+      setDraggingUID(event.current.id);
+      setActiveUID(event.current.id);
+    },
+    onDragOver: (event) => {
+      setDragOverSet(new Set([event.current.id]));
+    },
+    onDragLeave: (event) => {
+      setDragOverSet(new Set());
+    },
+    onDrop: (event) => {
+      setDragOverSet(new Set());
+    },
+    onDragEnd: () => {
+      setDraggingUID(null);
+      setActiveUID(null);
+      setDragOverSet(new Set());
+    },
+  });
+
+  // Reorder items using arrayMove based on drag end
+  // The sortable arrayMove helper is available but needs widget IDs
+
   return (
-    <div className="space-y-6">
+    <div className={densityClasses.page}>
       <PageHeader
-        eyebrow="Today"
+        eyebrow={rangeLabels[timeRange]}
         title={`${greeting}.`}
         description={dateLabel}
         actions={
-          <Link
-            to="/tasks"
-            className={buttonStyles({ variant: 'secondary', size: 'md' })}
-          >
-            <ListChecks className="h-4 w-4" aria-hidden="true" />
-            Open tasks
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <SegmentedControl
+              options={rangeOptions}
+              value={timeRange}
+              onChange={setTimeRange}
+              label="Dashboard time range"
+              activeClassName="bg-surface text-ink shadow-card"
+            />
+            <label className="flex h-9 items-center gap-2 rounded-control border border-line bg-surface px-2.5 text-xs font-medium text-muted">
+              <span>View</span>
+              <select
+                aria-label="Dashboard density"
+                className="h-full cursor-pointer bg-transparent text-ink focus:outline-none"
+                value={density}
+                onChange={(event) => setDensity(event.target.value)}
+              >
+                <option value="compact">Compact</option>
+                <option value="comfortable">Comfortable</option>
+                <option value="spacious">Spacious</option>
+              </select>
+            </label>
+          </div>
         }
       />
 
@@ -144,7 +306,7 @@ export default function DashboardPage() {
         </Card>
       ) : data ? (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className={cn('grid sm:grid-cols-2 xl:grid-cols-4', densityClasses.metrics)}>
             <StatCard
               icon={ListChecks}
               label="Due today"
@@ -178,7 +340,7 @@ export default function DashboardPage() {
             />
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+          <div className={cn('grid lg:grid-cols-[1.6fr_1fr]', densityClasses.grid)}>
             <Card className="overflow-hidden">
               <CardHeader className="flex flex-row items-start justify-between gap-3">
                 <div>
@@ -267,7 +429,7 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
 
-            <div className="space-y-5">
+            <div className={densityClasses.stack}>
               <Card>
                 <CardHeader className="flex flex-row items-start justify-between gap-3">
                   <div>
@@ -281,9 +443,20 @@ export default function DashboardPage() {
                 </CardHeader>
                 <CardContent className="space-y-3 pt-3">
                   {data.habits.length === 0 ? (
-                    <p className="py-3 text-center text-sm text-muted">
-                      No active habits yet.
-                    </p>
+                    <EmptyState
+                      icon={Repeat2}
+                      title="No active habits"
+                      description="Add a small routine to build a streak."
+                      action={
+                        <Link
+                          to="/habits"
+                          className={buttonStyles({ variant: 'secondary', size: 'sm' })}
+                        >
+                          Add a habit
+                        </Link>
+                      }
+                      className="py-4"
+                    />
                   ) : (
                     data.habits.map((habit) => (
                       <button
@@ -407,7 +580,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-3">
+          <div className={cn('grid lg:grid-cols-3', densityClasses.grid)}>
             <Card className="lg:col-span-2">
               <CardHeader className="flex flex-row items-start justify-between gap-3">
                 <div>
@@ -424,6 +597,14 @@ export default function DashboardPage() {
                     icon={CalendarDays}
                     title="No deadlines this week"
                     description="Tasks, project deadlines, goals, exams and milestones will appear here."
+                    action={
+                      <Link
+                        to="/tasks"
+                        className={buttonStyles({ variant: 'secondary', size: 'sm' })}
+                      >
+                        Plan a task
+                      </Link>
+                    }
                     className="py-8"
                   />
                 ) : (
@@ -477,7 +658,15 @@ export default function DashboardPage() {
                   <EmptyState
                     icon={StickyNote}
                     title="No notes yet"
-                    description="Capture an idea and it will show up here."
+                    description="Keep an idea close by creating a note."
+                    action={
+                      <Link
+                        to="/notes"
+                        className={buttonStyles({ variant: 'secondary', size: 'sm' })}
+                      >
+                        Write a note
+                      </Link>
+                    }
                     className="py-8"
                   />
                 ) : (
@@ -513,7 +702,7 @@ export default function DashboardPage() {
             </Card>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className={cn('grid lg:grid-cols-2', densityClasses.grid)}>
             <Card>
               <CardHeader className="flex flex-row items-start justify-between gap-3">
                 <div>
@@ -531,6 +720,14 @@ export default function DashboardPage() {
                     icon={FolderKanban}
                     title="No active projects"
                     description="Start a project to track progress and milestones."
+                    action={
+                      <Link
+                        to="/projects"
+                        className={buttonStyles({ variant: 'secondary', size: 'sm' })}
+                      >
+                        Start a project
+                      </Link>
+                    }
                     className="py-8"
                   />
                 ) : (
@@ -587,6 +784,14 @@ export default function DashboardPage() {
                     icon={Target}
                     title="No active goals"
                     description="Set a goal and update progress as you move forward."
+                    action={
+                      <Link
+                        to="/goals"
+                        className={buttonStyles({ variant: 'secondary', size: 'sm' })}
+                      >
+                        Create a goal
+                      </Link>
+                    }
                     className="py-8"
                   />
                 ) : (

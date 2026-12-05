@@ -56,25 +56,9 @@ export function formatDateLong(value, timeZone) {
   }
 }
 
-export function getGreeting(name, timeZone, now = new Date()) {
-  let hour = now.getHours();
-  if (timeZone) {
-    try {
-      hour = Number(
-        new Intl.DateTimeFormat('en-US', {
-          hour: 'numeric',
-          hour12: false,
-          timeZone,
-        }).format(now),
-      );
-    } catch {
-      hour = now.getHours();
-    }
-  }
-
-  const part = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+export function getWelcomeMessage(name) {
   const firstName = (name || '').trim().split(/\s+/)[0];
-  return firstName ? `${part}, ${firstName}` : part;
+  return firstName ? `Welcome back, ${firstName}` : 'Welcome back';
 }
 
 export function getInitials(name) {

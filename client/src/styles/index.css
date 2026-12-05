@@ -1,9 +1,15 @@
 @import 'tailwindcss';
 
-:root {
-  color-scheme: light;
+/* ==========================================================================
+   DESIGN SYSTEM: Design Tokens
+   ========================================================================== */
 
-  /* Light theme tokens. Dark values are prepared below for a later milestone. */
+/* ==========================================================================
+   Color Palette
+   ========================================================================== */
+
+:root {
+  /* === Semantic Colors === */
   --app-canvas: #f7f6f2;
   --app-surface: #ffffff;
   --app-surface-muted: #f0efea;
@@ -13,25 +19,97 @@
   --app-ink: #1d221f;
   --app-muted: #68706a;
   --app-faint: #6a726b;
-  --app-accent: #1f5b4e;
-  --app-accent-hover: #18483e;
-  --app-accent-soft: #e7efec;
-  --app-accent-ink: #ffffff;
-  --app-positive: #2f6b46;
-  --app-positive-soft: #e8f2ec;
-  --app-warning: #94631a;
-  --app-warning-soft: #f7efdf;
-  --app-danger: #a23c3c;
-  --app-danger-soft: #f7e8e8;
-  --app-info: #2b5d8a;
-  --app-info-soft: #e8f0f7;
 
-  --app-font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system,
+  /* === Accent Palette (9-step) === */
+  --app-accent: #1f5b4e;
+  --app-accent-50: #eff6f2;
+  --app-accent-100: #d1f0e5;
+  --app-accent-200: #a3e8d8;
+  --app-accent-300: #75e1cb;
+  --app-accent-400: #47dacc;
+  --app-accent-500: #1f5b4e; /* main */
+  --app-accent-600: #18483e;
+  --app-accent-700: #133a31;
+  --app-accent-800: #0e2c24;
+  --app-accent-900: #0a1f18;
+  --app-accent-950: #050e0c;
+
+  /* === Status Tones === */
+  --app-positive: #2f6b46;
+  --app-positive-50: #e8f6ec;
+  --app-positive-100: #d5f1db;
+  --app-positive-200: #c2ebc8;
+  --app-positive-300: #aff6b5;
+  --app-positive-400: #7cf2a2;
+  --app-positive-500: #2f6b46; /* main */
+  --app-positive-600: #28553f;
+  --app-positive-700: #204533;
+  --app-positive-800: #183628;
+  --app-positive-900: #10261d;
+  --app-positive-950: #08120f;
+
+  --app-warning: #94631a;
+  --app-warning-50: #faf0e6;
+  --app-warning-100: #f5e0cc;
+  --app-warning-200: #eed5b3;
+  --app-warning-300: #e8c99a;
+  --app-warning-400: #e3be81;
+  --app-warning-500: #94631a; /* main */
+  --app-warning-600: #7c5517;
+  --app-warning-700: #664513;
+  --app-warning-800: #50360f;
+  --app-warning-900: #3a290c;
+  --app-warning-950: #231c08;
+
+  --app-danger: #a23c3c;
+  --app-danger-50: #fdf2f2;
+  --app-danger-100: #fecaca;
+  --app-danger-200: #fca5a5;
+  --app-danger-300: #f87171;
+  --app-danger-400: #ef4444;
+  --app-danger-500: #a23c3c; /* main */
+  --app-danger-600: #991b1b;
+  --app-danger-700: #933333;
+  --app-danger-800: #7f2323;
+  --app-danger-900: #6b1a1a;
+  --app-danger-950: #3f0f0f;
+
+  --app-info: #2b5d8a;
+  --app-info-50: #eff6f7;
+  --app-info-100: #dbeafe;
+  --app-info-200: #bfdbfe;
+  --app-info-300: #93c5fd;
+  --app-info-400: #60a5fa;
+  --app-info-500: #2b5d8a; /* main */
+  --app-info-600: #3b6baf;
+  --app-info-700: #3366cc;
+  --app-info-800: #2c5aa0;
+  --app-info-900: #24518e;
+  --app-info-950: #143460;
+
+  /* === Extended Semantic === */
+  --app-ink: #1d221f;
+  --app-ink-inverse: #ffffff;
+  --app-muted: #68706a;
+  --app-faint: #6a726b;
+  --app-divider: #e4e0dc;
+  --app-border: #d1d5db;
+  --app-border-strong: #9ca3af;
+  --app-bg-subtle: #f8f8f8;
+  --app-bg-subtlest: #f9fafb;
+
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
+/* ==========================================================================
+   Dark Mode
+   ========================================================================== */
+
 [data-theme='dark'] {
   color-scheme: dark;
+
+  /* === Semantic Dark === */
   --app-canvas: #121512;
   --app-surface: #191d1a;
   --app-surface-muted: #212621;
@@ -40,50 +118,398 @@
   --app-line-strong: #3d463f;
   --app-ink: #eef1ed;
   --app-muted: #a4ada6;
-  --app-faint: #7e8881;
+  --app-faint: #929c95;
+
+  /* === Accent Dark === */
   --app-accent: #6fb8a1;
-  --app-accent-hover: #86c7b2;
-  --app-accent-soft: #1d332c;
-  --app-accent-ink: #10221c;
+  --app-accent-50: #0a1f18;
+  --app-accent-100: #0e2c24;
+  --app-accent-200: #133a31;
+  --app-accent-300: #18483e;
+  --app-accent-400: #1f5b4e;
+  --app-accent-500: #6fb8a1;
+  --app-accent-600: #86c7b2;
+  --app-accent-700: #6fb8a1;
+  --app-accent-800: #5aa094;
+  --app-accent-900: #3d8477;
+  --app-accent-950: #10221c;
+
+  /* === Status Tones Dark === */
   --app-positive: #7fbe98;
-  --app-positive-soft: #1c2e23;
+  --app-positive-50: #1c2e23;
+  --app-positive-100: #12291e;
+  --app-positive-200: #193a2f;
+  --app-positive-300: #204533;
+  --app-positive-400: #275945;
+  --app-positive-500: #7fbe98;
+  --app-positive-600: #86c7b2;
+  --app-positive-700: #6fb8a1;
+  --app-positive-800: #5aa094;
+  --app-positive-900: #3d8477;
+  --app-positive-950: #10221c;
+
   --app-warning: #d4ac6b;
-  --app-warning-soft: #32291b;
+  --app-warning-50: #32291b;
+  --app-warning-100: #3d3625;
+  --app-warning-200: #484030;
+  --app-warning-300: #544c3c;
+  --app-warning-400: #605848;
+  --app-warning-500: #94631a;
+  --app-warning-600: #d4ac6b;
+  --app-warning-700: #b8945d;
+  --app-warning-800: #9c7a4d;
+  --app-warning-900: #80613f;
+  --app-warning-950: #534028;
+
   --app-danger: #df8f8f;
-  --app-danger-soft: #332020;
+  --app-danger-50: #332020;
+  --app-danger-100: #3a1a1a;
+  --app-danger-200: #422424;
+  --app-danger-300: #572e2e;
+  --app-danger-400: #7f3333;
+  --app-danger-500: #df8f8f;
+  --app-danger-600: #d48989;
+  --app-danger-700: #d17777;
+  --app-danger-800: #c46666;
+  --app-danger-900: #b85959;
+  --app-danger-950: #8f3f3f;
+
   --app-info: #8db5d6;
-  --app-info-soft: #1d2a36;
+  --app-info-50: #1d2a36;
+  --app-info-100: #243643;
+  --app-info-200: #2b4250;
+  --app-info-300: #334d5d;
+  --app-info-400: #3a586a;
+  --app-info-500: #8db5d6;
+  --app-info-600: #98c2dc;
+  --app-info-700: #8db5d6;
+  --app-info-800: #7dafd4;
+  --app-info-900: #659bc3;
+  --app-info-950: #1d2a36;
+
+  /* === Extended Semantic Dark === */
+  --app-ink-inverse: #10221c;
+  --app-divider: #373f47;
+  --app-border: #3f464f;
+  --app-border-strong: #2d3239;
+  --app-bg-subtle: #1f262a;
+  --app-bg-subtlest: #252d32;
 }
 
 @theme inline {
-  --font-sans: var(--app-font-sans);
-
   --color-canvas: var(--app-canvas);
   --color-surface: var(--app-surface);
   --color-surface-muted: var(--app-surface-muted);
   --color-surface-raised: var(--app-surface-raised);
+  --color-surface-focus: var(--app-surface-focus);
   --color-line: var(--app-line);
   --color-line-strong: var(--app-line-strong);
   --color-ink: var(--app-ink);
   --color-muted: var(--app-muted);
   --color-faint: var(--app-faint);
-  --color-accent: var(--app-accent);
-  --color-accent-hover: var(--app-accent-hover);
-  --color-accent-soft: var(--app-accent-soft);
-  --color-accent-ink: var(--app-accent-ink);
-  --color-positive: var(--app-positive);
-  --color-positive-soft: var(--app-positive-soft);
-  --color-warning: var(--app-warning);
-  --color-warning-soft: var(--app-warning-soft);
-  --color-danger: var(--app-danger);
-  --color-danger-soft: var(--app-danger-soft);
-  --color-info: var(--app-info);
-  --color-info-soft: var(--app-info-soft);
 
-  --radius-card: 1rem;
-  --radius-control: 0.625rem;
-  --shadow-card: 0 1px 2px rgb(29 34 31 / 0.04);
-  --shadow-popover: 0 18px 45px -20px rgb(29 34 31 / 0.28);
+  --color-accent: var(--app-accent);
+  --color-accent-soft: var(--app-accent-50);
+  --color-accent-ink: var(--app-ink-inverse);
+  --color-accent-hover: var(--app-accent-600);
+  --color-accent-50: var(--app-accent-50);
+  --color-accent-100: var(--app-accent-100);
+  --color-accent-200: var(--app-accent-200);
+  --color-accent-300: var(--app-accent-300);
+  --color-accent-400: var(--app-accent-400);
+  --color-accent-500: var(--app-accent-500);
+  --color-accent-600: var(--app-accent-600);
+  --color-accent-700: var(--app-accent-700);
+  --color-accent-800: var(--app-accent-800);
+  --color-accent-900: var(--app-accent-900);
+  --color-accent-950: var(--app-accent-950);
+
+  --color-positive: var(--app-positive);
+  --color-positive-soft: var(--app-positive-50);
+  --color-positive-50: var(--app-positive-50);
+  --color-positive-100: var(--app-positive-100);
+  --color-positive-500: var(--app-positive-500);
+  --color-positive-600: var(--app-positive-600);
+
+  --color-warning: var(--app-warning);
+  --color-warning-soft: var(--app-warning-50);
+  --color-warning-50: var(--app-warning-50);
+  --color-warning-100: var(--app-warning-100);
+  --color-warning-500: var(--app-warning-500);
+  --color-warning-600: var(--app-warning-600);
+
+  --color-danger: var(--app-danger);
+  --color-danger-soft: var(--app-danger-50);
+  --color-danger-50: var(--app-danger-50);
+  --color-danger-100: var(--app-danger-100);
+  --color-danger-500: var(--app-danger-500);
+  --color-danger-600: var(--app-danger-600);
+
+  --color-info: var(--app-info);
+  --color-info-soft: var(--app-info-50);
+  --color-info-50: var(--app-info-50);
+  --color-info-100: var(--app-info-100);
+  --color-info-500: var(--app-info-500);
+  --color-info-600: var(--app-info-600);
+}
+
+/* ==========================================================================
+   Typography Scale (clamp() based, fluid responsive)
+   ========================================================================== */
+
+@theme inline {
+  --font-sans: var(--app-font-sans);
+
+  /* Type Scale: display → caption, all fluid with clamp() */
+  --type-display: clamp(2.25rem, 4vw + 1rem, 3.5rem);    /* 36–56px */
+  --type-h1: clamp(1.875rem, 3vw + 0.75rem, 2.5rem);    /* 30–40px */
+  --type-h2: clamp(1.5rem, 2vw + 0.5rem, 2rem);         /* 24–32px */
+  --type-h3: clamp(1.25rem, 1.5vw + 0.25rem, 1.5rem);  /* 20–24px */
+  --type-body-lg: clamp(1.125rem, 1vw + 0.5rem, 1.25rem); /* 18–20px */
+  --type-body: 1rem;                                       /* 16px fixed */
+  --type-sm: 0.875rem;                                     /* 14px */
+  --type-xs: 0.75rem;                                      /* 12px */
+  --type-caption: 0.625rem;                                /* 10px */
+
+  --type-accent: var(--type-h1);
+  --type-muted: var(--type-sm);
+  --type-faint: var(--type-xs);
+  --type-caption-inverse: var(--type-xs);
+
+  /* Line heights */
+  --type-leading-tight: 1.25;
+  --type-leading-snug: 1.375;
+  --type-leading-relaxed: 1.625;
+  --type-leading-normal: 1.5;
+
+  /* Font weights */
+  --font-weight-thin: 100;
+  --font-weight-extralight: 200;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-black: 900;
+}
+
+/* ==========================================================================
+   Spacing Scale
+   ========================================================================== */
+
+@theme inline {
+  --space-0: 0;
+  --space-0.5: 0.125rem;   /* 2px */
+  --space-1: 0.25rem;      /* 4px */
+  --space-1.5: 0.375rem;   /* 6px */
+  --space-2: 0.5rem;       /* 8px */
+  --space-2.5: 0.625rem;   /* 10px */
+  --space-3: 0.75rem;      /* 12px */
+  --space-3.5: 0.875rem;   /* 14px */
+  --space-4: 1rem;         /* 16px */
+  --space-5: 1.25rem;      /* 20px */
+  --space-6: 1.5rem;       /* 24px */
+  --space-7: 1.75rem;      /* 28px */
+  --space-8: 2rem;         /* 32px */
+  --space-10: 2.5rem;      /* 40px */
+  --space-12: 3rem;        /* 48px */
+  --space-16: 4rem;        /* 64px */
+  --space-20: 5rem;        /* 80px */
+  --space-24: 6rem;        /* 96px */
+
+  /* Horizontal rhythm */
+  --indent-1: 0.5rem;
+  --indent-2: 1rem;
+  --indent-3: 1.5rem;
+  --indent-4: 2rem;
+}
+
+/* ==========================================================================
+   Border Radius
+   ========================================================================== */
+
+@theme inline {
+  --radius-none: 0;
+  --radius-sm: 0.125rem;   /* 2px */
+  --radius-xs: 0.25rem;    /* 4px */
+  --radius-sm: 0.375rem;   /* 6px */
+  --radius-md: 0.5rem;     /* 8px */
+  --radius-md2: 0.625rem;  /* 10px */
+  --radius-lg: 0.75rem;    /* 12px */
+  --radius-full: 9999px;
+}
+
+/* ==========================================================================
+   Shadows
+   ========================================================================== */
+
+@theme inline {
+  --shadow-none: none;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -1px rgb(0 0 0 / 0.06);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.05);
+  --shadow-card: 0 1px 2px rgb(29 34 31 / 0.04), 0 1px 0 rgb(29 34 31 / 0.02);
+  --shadow-popover: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  --shadow-input: 0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-focus: 0 0 0 2px var(--app-accent-soft);
+}
+
+/* ==========================================================================
+   Transition & Motion Tokens
+   ========================================================================== */
+
+@theme inline {
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-faster: 100ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Stagger */
+  --stagger-delay: 50ms;
+}
+
+/* ==========================================================================
+   Reduced Motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+    --transition-normal: 0ms;
+    --transition-spring: 0ms;
+    --stagger-delay: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* ==========================================================================
+   Data Visualization Palette (12-color, colorblind-safe)
+   ========================================================================== */
+
+@theme inline {
+  /* Category 1: Primary brand */
+  --viz-primary: var(--app-accent);
+  --viz-primary-soft: var(--app-accent-soft);
+  --viz-primary-ink: var(--app-accent-ink);
+
+  /* Category 2: Success */
+  --viz-success: var(--app-positive);
+  --viz-success-soft: var(--app-positive-soft);
+  --viz-success-ink: var(--app-positive-ink);
+
+  /* Category 3: Warning */
+  --viz-warning: var(--app-warning);
+  --viz-warning-soft: var(--app-warning-soft);
+  --viz-warning-ink: var(--app-warning-ink);
+
+  /* Category 4: Danger */
+  --viz-danger: var(--app-danger);
+  --viz-danger-soft: var(--app-danger-soft);
+  --viz-danger-ink: var(--app-danger-ink);
+
+  /* Category 5: Info */
+  --viz-info: var(--app-info);
+  --viz-info-soft: var(--app-info-soft);
+  --viz-info-ink: var(--app-info-ink);
+
+  /* Category 6: Neutral (dark mode) */
+  --viz-neutral: #6b7280;
+  --viz-neutral-soft: #374151;
+  --viz-neutral-ink: #f3f4f6;
+
+  /* Category 7: Teal (secondary) */
+  --viz-teal: #10b981;
+  --viz-teal-soft: #d1fae5;
+  --viz-teal-ink: #0f171a;
+
+  /* Category 8: Orange */
+  --viz-orange: #f97316;
+  --viz-orange-soft: #ffedd5;
+  --viz-orange-ink: #b45309;
+
+  /* Category 9: Violet */
+  --viz-violet: #a855f7;
+  --viz-violet-soft: #e9d8fd;
+  --viz-violet-ink: #4f1c3d;
+
+  /* Category 10: Cyan */
+  --viz-cyan: #06b6d4;
+  --viz-cyan-soft: #cffafe;
+  --viz-cyan-ink: #0891b2;
+
+  /* Category 11: Pink */
+  --viz-pink: #ec4899;
+  --viz-pink-soft: #fbcfe8;
+  --viz-pink-ink: #9d174d;
+
+  /* Category 12: Gray */
+  --viz-gray: #6b7280;
+  --viz-gray-soft: #d1d5db;
+  --viz-gray-ink: #1f2937;
+}
+
+/* ==========================================================================
+   Component Radius Shortcuts
+   ========================================================================== */
+
+@theme inline {
+  --radius-btn: var(--radius-md);
+  --radius-card: var(--radius-lg);
+  --radius-control: var(--radius-sm);
+  --radius-full: var(--radius-full);
+}
+
+/* ==========================================================================
+   Focus-Visible (enhanced)
+   ========================================================================== */
+
+@theme inline {
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --focus-color: var(--app-accent);
+}
+
+/* ==========================================================================
+   Utility: Color Modulation (lighten/darken)
+   ========================================================================== */
+
+@layer utilities {
+  /* Lighten a color by % */
+  .lighten-10 {
+    filter: brightness(110%);
+  }
+  .lighten-20 {
+    filter: brightness(120%);
+  }
+  .darken-10 {
+    filter: brightness(90%);
+  }
+  .darken-20 {
+    filter: brightness(80%);
+  }
+}
+
+/* ==========================================================================
+   Focus-Visible Enhancement
+   ========================================================================== */
+
+@layer base {
+  :focus-visible {
+    outline: var(--focus-width) solid var(--focus-color);
+    outline-offset: var(--focus-offset);
+  }
 }
 
 @layer base {
