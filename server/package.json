@@ -6,12 +6,13 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy",
+    "db:generate": "prisma generate --schema prisma/schema.prisma && prisma generate --schema prisma/postgresql/schema.prisma",
+    "db:migrate": "node scripts/prisma.js migrate dev",
+    "db:deploy": "node scripts/prisma.js migrate deploy",
     "db:seed": "node prisma/seed.js",
-    "db:studio": "prisma studio",
-    "db:reset": "prisma migrate reset --force --skip-seed && node prisma/seed.js",
-    "test": "vitest run"
+    "db:studio": "node scripts/prisma.js studio",
+    "db:reset": "node scripts/prisma.js migrate reset --force --skip-seed && node prisma/seed.js",
+    "test": "npm run db:generate && vitest run"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

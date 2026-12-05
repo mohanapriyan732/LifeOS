@@ -16,7 +16,7 @@ LifeOS is a local-first personal workspace for tasks, study, projects, finance, 
 - **Habits** — daily check-in grid, current and best streaks, weekly targets, archive/unarchive and delete.
 - **Calendar** — month grid and agenda combining tasks, project deadlines, goal target dates, study exams and milestones.
 - **Notes** — list and editor with pin, search, category and delete.
-- **Settings** — display name, currency, time zone, week start and dashboard section visibility persisted to SQLite.
+- **Settings** — display name, currency, time zone, week start and dashboard section visibility persisted to the database.
 - React application shell with a responsive sidebar, mobile drawer, keyboard support, skip link and accessible focus states.
 - Express REST API with layered routes, Zod validation, controllers, services and centralized error handling.
 - Prisma schema for all models, with the initial migration applied.
@@ -31,7 +31,7 @@ LifeOS is a local-first personal workspace for tasks, study, projects, finance, 
 | Client data | Small API wrapper, `fetch`, React context and hooks |
 | API | Node.js, Express 5 |
 | Validation | Zod 4 |
-| Database | SQLite with Prisma 6 |
+| Database | SQLite locally and for tests; PostgreSQL for hosted deployments (Prisma 6) |
 | Tests | Vitest, Supertest, Testing Library, Playwright |
 
 Prisma is pinned to **6.19.3** because Prisma 7 generates a TypeScript-only client by default. The backend intentionally stays plain JavaScript for now.
@@ -65,7 +65,7 @@ To use a different location, edit `DATABASE_URL` in `server/.env` before running
 
 ### Environment variables
 
-`server/.env.example` documents every supported value. The important ones are:
+`server/.env.example` documents every supported value. Local development uses SQLite:
 
 ```dotenv
 NODE_ENV=development
@@ -78,20 +78,48 @@ LOCAL_USER_NAME="Local User"
 
 `server/.env` is gitignored. Never commit real secrets or personal database paths.
 
+## Free deployment (Render + Neon)
+
+Render's free web service has an ephemeral filesystem, so it must not store the production SQLite database. LifeOS supports PostgreSQL for hosting while retaining SQLite for local development and tests.
+
+1. Create a free PostgreSQL project on Neon and copy its **direct** connection URL (not the pooled URL). Include `sslmode=require`.
+2. On Render, create a Web Service for this repository with the repository root as its root directory.
+3. Use these commands:
+
+   ```text
+   Build: npm ci --include=dev && npm run build
+   Start: npm run db:deploy && npm run db:seed && npm start
+   ```
+
+4. Add these environment variables in Render:
+
+   ```dotenv
+   NODE_ENV=production
+   DATABASE_URL=postgresql://USER:PASSWORD@HOST/DB?sslmode=require
+   LOCAL_USER_EMAIL=you@example.com
+   LOCAL_USER_NAME=Your Name
+   CLIENT_ORIGIN=https://YOUR-SERVICE-NAME.onrender.com
+   ```
+
+   Render sets `PORT` automatically. Do not include quotes around the URL in the Render dashboard.
+5. Deploy. The deployment applies the PostgreSQL migrations and seeds the account/settings/default categories. SQLite and PostgreSQL use separate Prisma schemas and migration histories; database commands select the right one from `DATABASE_URL`.
+
+The deployed app currently has no authentication or multi-user authorization. Anyone who can reach the public service may view and change its single account. Do not put sensitive personal or financial data in a publicly reachable deployment until authentication is implemented. Existing data in your local SQLite file is not copied automatically; keep a backup before changing databases.
+
 ## Scripts
 
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Starts the API on port 4000 and Vite on port 5173 together |
 | `npm run setup` | First-time environment, database and seed setup |
-| `npm run build` | Builds the production client |
+| `npm run build` | Generates both Prisma clients and builds the production client |
 | `npm start` | Runs the API and serves `client/dist` when it exists |
 | `npm test` | Runs server and client unit tests |
 | `npm run test:server` | Runs API tests against an isolated SQLite database |
 | `npm run test:client` | Runs UI and utility tests |
 | `npm run test:e2e` | Runs the Playwright workflow suite |
-| `npm run db:migrate` | Creates a new migration during development |
-| `npm run db:deploy` | Applies pending migrations |
+| `npm run db:migrate` | Creates a migration for the database selected by `DATABASE_URL` |
+| `npm run db:deploy` | Applies pending migrations to the selected database |
 | `npm run db:seed` | Creates missing defaults; safe to run repeatedly |
 | `npm run db:studio` | Opens Prisma Studio |
 | `npm run db:reset` | **Destructive:** drops the database, reapplies migrations and reseeds |
@@ -118,7 +146,7 @@ lifeos/
 │  ├─ src/pages/           Dashboard, eight modules, settings and not-found
 │  └─ src/tests/           Client unit tests
 ├─ server/
-│  ├─ prisma/              Schema, migrations and seed
+│  ├─ prisma/              SQLite and PostgreSQL schemas/migrations, plus seed
 │  ├─ src/config/          Validated environment configuration
 │  ├─ src/controllers/     HTTP request/response handling
 │  ├─ src/middleware/      Local user, validation and errors
@@ -193,10 +221,10 @@ Errors use safe messages and stable codes:
 
 ## Data and backups
 
-- All records are linked to a `userId`, even though Phase A has one local account. This is the foundation for authentication and PostgreSQL later.
+- All records are linked to a `userId`, even though Phase A has one local account.
 - Money is stored as integer cents. Date-only values are stored at UTC midnight and exposed as `YYYY-MM-DD`.
 - Settings store dashboard section visibility and the sidebar order preference as validated JSON.
-- To back up, stop the app and copy the SQLite file. To restore, replace it while the app is stopped.
+- For local development, stop the app and copy the SQLite file to back it up. Production PostgreSQL backups are managed through the database provider.
 - `npm run db:reset` permanently deletes local data. Back up first.
 
 ## Testing
@@ -210,9 +238,9 @@ npm run test:e2e
 - Playwright tests run against the real local API. Page tests only read data; workflow tests create uniquely named tasks, notes and habits and delete them again. The suite uses one worker because SQLite allows a single writer.
 - The build is checked with `npm run build`.
 
-## Local-first today, SaaS-ready later
+## Local-first development and hosted deployment
 
-Phase A deliberately has no login, payments or cloud services. The layering and per-user data model are prepared for a later Phase B: real authentication, PostgreSQL, ownership rules and deployment hardening. Those are **not** implemented yet.
+Local development remains SQLite-based and requires no cloud services. Hosted deployments can use PostgreSQL, but authentication, authorization and multi-user support are **not** implemented yet.
 
 ## Known limitations
 
@@ -229,4 +257,4 @@ Phase A deliberately has no login, payments or cloud services. The layering and 
 
 - Review the modules and run the full test suite locally.
 - Audit every screen with Lighthouse and a keyboard-only pass.
-- Plan Phase B: authentication, PostgreSQL, deployment hardening and CI.
+- Implement authentication and authorization before using the public deployment for private data.

@@ -16,6 +16,7 @@ server/.env
 # Build output
 client/dist/
 server/dist/
+server/generated/
 dist/
 
 # Test output

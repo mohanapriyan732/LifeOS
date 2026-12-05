@@ -13,7 +13,7 @@ export default function globalSetup() {
   }
 
   console.log('Preparing isolated test database...');
-  execSync('npx prisma migrate deploy', {
+  execSync('node scripts/prisma.js migrate deploy', {
     cwd: serverRoot,
     stdio: 'inherit',
     env: {

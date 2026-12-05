@@ -14,7 +14,16 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   CLIENT_ORIGIN: z.string().min(1).default('http://localhost:5173'),
-  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required.'),
+  DATABASE_URL: z
+    .string()
+    .min(1, 'DATABASE_URL is required.')
+    .refine(
+      (value) =>
+        value.startsWith('file:') ||
+        value.startsWith('postgresql://') ||
+        value.startsWith('postgres://'),
+      'DATABASE_URL must use a SQLite or PostgreSQL URL.',
+    ),
   LOCAL_USER_EMAIL: z.string().email().default('local@lifeos.local'),
   LOCAL_USER_NAME: z.string().min(1).default('Local User'),
 });

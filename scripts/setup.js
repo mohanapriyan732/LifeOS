@@ -86,8 +86,8 @@ if (!fs.existsSync(envPath)) {
   console.log('Using the existing server/.env (not overwritten).');
 }
 
-run('npx prisma generate');
-run('npx prisma migrate deploy');
+run('npm run db:generate');
+run('npm run db:deploy');
 run('node prisma/seed.js');
 
 console.log('\nSetup complete.');

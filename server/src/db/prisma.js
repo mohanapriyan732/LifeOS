@@ -1,5 +1,12 @@
-import { PrismaClient } from '@prisma/client';
 import { env } from '../config/env.js';
+
+const isPostgres =
+  env.DATABASE_URL.startsWith('postgresql://') ||
+  env.DATABASE_URL.startsWith('postgres://');
+const clientModule = isPostgres
+  ? await import('../../generated/postgresql/index.js')
+  : await import('@prisma/client');
+const { PrismaClient } = clientModule;
 
 // Reuse one Prisma client in development so file watching does not open a new
 // connection pool on every restart.
